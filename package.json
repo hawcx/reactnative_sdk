@@ -13,6 +13,7 @@
     "lib/typescript/*.d.ts",
     "lib/typescript/*.d.ts.map",
     "src/index.ts",
+    "src/profile.ts",
     "src/v6Normalization.ts",
     "src/v6State.ts",
     "src/v6Types.ts",

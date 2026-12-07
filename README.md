@@ -324,6 +324,52 @@ For backend implementation details, see:
 - [Node.js backend quickstart](https://docs.hawcx.com/docs/v1/sdk-reference/backend/nodejs/quickstart)
 - [Python backend quickstart](https://docs.hawcx.com/docs/v1/sdk-reference/backend/python/quickstart)
 
+## Profile API (apps without a backend)
+
+If your app redeems the authorization code itself as a public OAuth client (no client
+secret), `HawcxProfileClient` reads and edits the signed-in user's own Hawcx Profile.
+Pass it the user's OAuth access token:
+
+```tsx
+import { HawcxProfileClient, HawcxProfileError } from '@hawcx/react-native-sdk';
+
+const profiles = new HawcxProfileClient({
+  baseUrl: 'https://stage-api.hawcx.com', // same host as initialize()
+  configId: '<YOUR_CONFIG_ID>',           // same value as projectApiKey
+  clientId: '<YOUR_PUBLIC_CLIENT_ID>',
+});
+
+const me = await profiles.getMyProfile(accessToken);
+const saved = await profiles.updateMyProfile(accessToken, { given_name: 'Ada' });
+
+// On sign-out or user switch:
+profiles.clearCache();
+```
+
+How it works:
+
+- It exchanges the access token at `/oauth2/token` for a short-lived `profile:self`
+  token (RFC 8693, audience `hx-profile`, no client assertion) and keeps it in memory
+  only, never past the access token's own expiry. Concurrent calls share one exchange.
+- It calls `/profile/v1/me` with that token and the `X-Config-Id` header the API
+  gateway requires.
+- `updateMyProfile` sends only the fields you pass. Writable: `given_name`,
+  `family_name`, `display_name`, `date_of_birth`, `gender`, `address`, `locale`,
+  `timezone`; `null` clears a field. Email and phone are read-only.
+- If the service refuses a cached profile token, it exchanges once more and retries once.
+
+Server requirements: the Hawcx OP must support the public-client token exchange, and
+your OAuth client must have **Allow profile access for this app's own user** turned on.
+Otherwise calls fail with `HawcxProfileError` code `exchange_not_enabled`.
+
+Errors are `HawcxProfileError` with a `code`: `exchange_not_enabled`,
+`access_token_invalid` (sign in again), `exchange_failed`, `unauthorized`, `forbidden`,
+`not_found`, `validation_failed` (see `fields`), `unavailable` (see `retryAfter`),
+`http_error`, `invalid_response`, `network_error`, `timeout`, `invalid_input`. Messages
+never contain tokens.
+
+Apps with a backend should keep using the backend SDK's `ProfileClient` instead.
+
 ## QR Approvals and Web Login Helpers
 
 The package also exposes helpers for QR approval and legacy web-login scans:

@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased]
+- Add `HawcxProfileClient` to read and edit the signed-in user's own Hawcx Profile from apps that act as a public OAuth client: token exchange for a `profile:self` token, in-memory cache capped at the access token's expiry, `X-Config-Id` on `/profile/v1`, typed `HawcxProfileError`. Needs an OP with the public-client token exchange and the per-client opt-in turned on.
+
 ## [1.1.5] - 2026-04-24
 - Fix iOS React Native bridge exports for backend token persistence, post-auth session notification, and push helper APIs.
 - Add iOS bridge parity coverage so JavaScript methods, Objective-C exports, and Swift implementations stay aligned.
