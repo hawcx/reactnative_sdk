@@ -502,13 +502,20 @@ export class HawcxProfileClient {
         ? nowS + Math.floor(expiresIn)
         : null;
     // Prefer expires_in: it is relative, so a device clock that runs fast or
-    // slow doesn't matter, and the OP already caps it at the access token's
-    // remaining lifetime. Without it, the earlier of the two exp claims (never
-    // outlive the access token). With nothing known, use the token once.
-    const claims = [jwtExpiry(token), jwtExpiry(subject)].filter(
-      (v): v is number => v !== null,
-    );
-    const expiresAtS = fromExpiresIn ?? (claims.length ? Math.min(...claims) : nowS);
+    // slow doesn't matter. Still never outlive the access token: when the
+    // profile token's exp is past the access token's, take the difference off.
+    // Both are server times, so the difference ignores the device clock.
+    // Without expires_in, the earlier of the two exp claims. With nothing
+    // known, use the token once.
+    const tokenExp = jwtExpiry(token);
+    const subjectExp = jwtExpiry(subject);
+    const claims = [tokenExp, subjectExp].filter((v): v is number => v !== null);
+    let expiresAtS = claims.length ? Math.min(...claims) : nowS;
+    if (fromExpiresIn !== null) {
+      const overrun =
+        tokenExp !== null && subjectExp !== null ? Math.max(0, tokenExp - subjectExp) : 0;
+      expiresAtS = fromExpiresIn - overrun;
+    }
     const entry: CachedToken = { subject, token, expiresAtS };
     if (generation === this.generation) this.cached = entry;
     return entry;

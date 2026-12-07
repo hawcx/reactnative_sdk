@@ -607,6 +607,17 @@ describe('HawcxProfileClient edge cases', () => {
     expect(exchanges()).toBe(1);
   });
 
+  it('caps an expires_in that outlives the access token', async () => {
+    // A profile token that would outlive its access token by 3540 s.
+    const access = jwt({ sub: 'u1', exp: NOW_S + 60 });
+    const tooLong = exchangeOk(jwt({ exp: NOW_S + 3600 }), { expires_in: 3600 });
+    const { client, exchanges, advance } = setup([tooLong, profileOk(), tooLong, profileOk()]);
+    await client.getMyProfile(access);
+    advance(31);
+    await client.getMyProfile(access);
+    expect(exchanges()).toBe(2);
+  });
+
   it('does not cache a retry exchange that clearCache overtook', async () => {
     const { client, exchanges } = setup([
       exchangeOk(),
