@@ -357,6 +357,9 @@ How it works:
   `family_name`, `display_name`, `date_of_birth`, `gender`, `address`, `locale`,
   `timezone`; `null` clears a field. Email and phone are read-only.
 - If the service refuses a cached profile token, it exchanges once more and retries once.
+- Optional settings: `tokenEndpoint` and `profileBaseUrl` (defaults derived from `baseUrl`),
+  `audience` (default `hx-profile`, must match the tenant's profile API audience) and
+  `timeoutMs` (default 10000, covers each whole request including its body).
 
 Server requirements: the Hawcx OP must support the public-client token exchange, and
 your OAuth client must have **Allow profile access for this app's own user** turned on.

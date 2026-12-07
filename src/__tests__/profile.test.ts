@@ -5,6 +5,7 @@ import {
   jwtExpiry,
   parseBaseUrl,
 } from '../profile';
+import type { HawcxProfileClientOptions } from '../profile';
 
 type Call = { url: string; init: RequestInit };
 type Reply = { status: number; body?: unknown; headers?: Record<string, string> } | Error;
@@ -61,7 +62,7 @@ const oauthErr = (status: number, error: string, description?: string): Reply =>
   body: { error, error_description: description },
 });
 
-function setup(replies: Reply[]) {
+function setup(replies: Reply[], extra: Partial<HawcxProfileClientOptions> = {}) {
   const calls: Call[] = [];
   let nowMs = NOW_S * 1000;
   const fetchImpl = (async (url: string, init: RequestInit) => {
@@ -90,6 +91,7 @@ function setup(replies: Reply[]) {
     clientId: 'mobile-app',
     fetch: fetchImpl,
     now: () => nowMs,
+    ...extra,
   });
   const exchanges = () => calls.filter((c) => c.url === TOKEN_URL).length;
   const advance = (s: number) => {
@@ -532,5 +534,128 @@ describe('profile helper inputs', () => {
     expect(jwtExpiry(jwt({ name: 'no exp' }))).toBeNull();
     expect(jwtExpiry('not-a-jwt')).toBeNull();
     expect(jwtExpiry('a.@@@.c')).toBeNull();
+  });
+});
+
+describe('HawcxProfileClient edge cases', () => {
+  it('does not keep a token the service refused after the retry', async () => {
+    const { client, exchanges } = setup([
+      exchangeOk(),
+      profileOk(),
+      { status: 401, body: {} },
+      exchangeOk(),
+      { status: 401, body: {} },
+      exchangeOk(),
+      profileOk(),
+    ]);
+    await client.getMyProfile(ACCESS);
+    await expect(client.getMyProfile(ACCESS)).rejects.toMatchObject({ code: 'unauthorized' });
+    await client.getMyProfile(ACCESS);
+    expect(exchanges()).toBe(3);
+  });
+
+  it('does not retry, or cache, after clearCache during an in-flight call', async () => {
+    const { client, calls, exchanges } = setup([
+      exchangeOk(),
+      profileOk(),
+      { status: 401, body: {} },
+      exchangeOk(),
+      profileOk(),
+    ]);
+    await client.getMyProfile(ACCESS);
+    const inFlight = client.getMyProfile(ACCESS);
+    client.clearCache();
+    await expect(inFlight).rejects.toMatchObject({ code: 'unauthorized' });
+    expect(calls).toHaveLength(3);
+    await client.getMyProfile(ACCESS);
+    expect(exchanges()).toBe(2);
+  });
+
+  it('masks an echoed token longer than the detail cap', async () => {
+    const longAccess = jwt({ sub: 'u1', exp: NOW_S + 300, pad: 'x'.repeat(600) });
+    const { client } = setup([oauthErr(400, 'invalid_grant', `bad subject_token ${longAccess}`)]);
+    const err = await client.getMyProfile(longAccess).catch((e) => e);
+    expect(err.detail).toBe('bad subject_token [redacted]');
+    expect(err.message).not.toContain(longAccess.slice(0, 40));
+  });
+
+  it('expires the cache at expires_in when it is earlier than the exp claim', async () => {
+    const { client, exchanges, advance } = setup([
+      exchangeOk(PROFILE_TOKEN, { expires_in: 60 }),
+      profileOk(),
+      exchangeOk(),
+      profileOk(),
+    ]);
+    await client.getMyProfile(ACCESS);
+    advance(31);
+    await client.getMyProfile(ACCESS);
+    expect(exchanges()).toBe(2);
+  });
+
+  it('sends a configured audience', async () => {
+    const { client, calls } = setup([exchangeOk(), profileOk()], { audience: 'profile-eu' });
+    await client.getMyProfile(ACCESS);
+    expect(form(calls[0].init).audience).toBe('profile-eu');
+  });
+
+  it('times out while reading a body that never ends', async () => {
+    const stalledBody = (async () => ({
+      ok: true,
+      status: 200,
+      headers: { get: () => null },
+      text: () => new Promise(() => undefined),
+    })) as unknown as typeof fetch;
+    const client = new HawcxProfileClient({
+      baseUrl: BASE,
+      configId: 'cfg',
+      clientId: 'app',
+      timeoutMs: 20,
+      fetch: stalledBody,
+    });
+    await expect(client.getMyProfile(ACCESS)).rejects.toMatchObject({ code: 'timeout' });
+  });
+
+  it('times out a fetch that ignores the abort signal', async () => {
+    const deaf = (() => new Promise(() => undefined)) as unknown as typeof fetch;
+    const client = new HawcxProfileClient({
+      baseUrl: BASE,
+      configId: 'cfg',
+      clientId: 'app',
+      timeoutMs: 20,
+      fetch: deaf,
+    });
+    await expect(client.getMyProfile(ACCESS)).rejects.toMatchObject({ code: 'timeout' });
+  });
+
+  it('calls fetch unbound, as a browser fetch requires', async () => {
+    const seen: unknown[] = [];
+    const strictFetch = function (this: unknown) {
+      seen.push(this);
+      return Promise.reject(new TypeError('stop'));
+    } as unknown as typeof fetch;
+    const client = new HawcxProfileClient({
+      baseUrl: BASE,
+      configId: 'cfg',
+      clientId: 'app',
+      fetch: strictFetch,
+    });
+    await expect(client.getMyProfile(ACCESS)).rejects.toMatchObject({ code: 'network_error' });
+    expect(seen).toEqual([undefined]);
+  });
+
+  it('refuses malformed ports and whitespace in base URLs', () => {
+    const bad = [
+      'https://h.example:abc',
+      'https://h.example:99999',
+      'https://h.example:0',
+      'https://h.example/a b',
+      'https://h.example/a\nb',
+      'https://h.example:',
+    ];
+    for (const url of bad) {
+      expect(() => parseBaseUrl(url, 'baseUrl')).toThrow(HawcxProfileError);
+    }
+    expect(parseBaseUrl('http://[::1]:8080/', 'baseUrl')).toBe('http://[::1]:8080');
+    expect(parseBaseUrl('https://h.example:443', 'baseUrl')).toBe('https://h.example:443');
   });
 });

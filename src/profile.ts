@@ -164,7 +164,9 @@ export type HawcxProfileClientOptions = {
   tokenEndpoint?: string;
   /** Profile service root. Default `{baseUrl}/profile`. */
   profileBaseUrl?: string;
-  /** Per-request timeout in ms (default 10000). */
+  /** Token-exchange `audience`; must match the tenant's profile API audience (default `hx-profile`). */
+  audience?: string;
+  /** Timeout in ms for each request, including reading its body (default 10000). */
   timeoutMs?: number;
   /** `fetch` implementation (default: global `fetch`). */
   fetch?: typeof fetch;
@@ -177,11 +179,18 @@ type CachedToken = { subject: string; token: string; expiresAtS: number };
 const isObject = (v: unknown): v is Record<string, unknown> =>
   v !== null && typeof v === 'object' && !Array.isArray(v);
 
-/** A trimmed, printable, capped string, or null. Masking tokens is the caller's job ({@link mask}). */
-const cleanText = (v: unknown): string | null => {
+/**
+ * A trimmed, printable, capped string, or null. Any copy of a secret in
+ * `secrets` is masked first, so a cut can't leave part of a token behind.
+ */
+const cleanText = (v: unknown, secrets: string[] = []): string | null => {
   if (typeof v !== 'string') return null;
+  let masked = v;
+  for (const secret of secrets) {
+    if (secret.length >= 8) masked = masked.split(secret).join('[redacted]');
+  }
   // eslint-disable-next-line no-control-regex
-  const t = v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+  const t = masked.replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
   if (t === '') return null;
   return t.length > MAX_DETAIL_LENGTH ? `${t.slice(0, MAX_DETAIL_LENGTH)}...` : t;
 };
@@ -201,6 +210,10 @@ export function parseBaseUrl(raw: unknown, name: string): string {
     throw new HawcxProfileError('invalid_input', `${name} is required`);
   }
   const value = raw.trim();
+  // eslint-disable-next-line no-control-regex
+  if (/[\s\u0000-\u001f\u007f]/.test(value)) {
+    throw new HawcxProfileError('invalid_input', `${name} must not contain spaces`);
+  }
   const m = /^([a-zA-Z][a-zA-Z0-9+.-]*):\/\/([^/?#]*)([^?#]*)$/.exec(value);
   if (!m) {
     throw new HawcxProfileError(
@@ -216,7 +229,12 @@ export function parseBaseUrl(raw: unknown, name: string): string {
   if (authority === '' || /\s/.test(authority) || authority.includes('\\')) {
     throw new HawcxProfileError('invalid_input', `${name} must have a valid host`);
   }
-  const host = authority.toLowerCase().replace(/:\d+$/, '');
+  const hostPort = /^(\[[0-9a-fA-F:.]+\]|[^:[\]]+)(?::(\d{1,5}))?$/.exec(authority);
+  const port = hostPort?.[2] === undefined ? null : Number(hostPort[2]);
+  if (!hostPort || (port !== null && (port < 1 || port > 65535))) {
+    throw new HawcxProfileError('invalid_input', `${name} must have a valid host and port`);
+  }
+  const host = hostPort[1].toLowerCase();
   if (scheme !== 'https' && !(scheme === 'http' && LOOPBACK_HOSTS.includes(host))) {
     throw new HawcxProfileError(
       'invalid_input',
@@ -270,13 +288,17 @@ const formEncode = (fields: [string, string][]): string =>
   fields.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&');
 
 /** Form body of the public-client exchange. No client assertion. */
-export function buildProfileTokenExchangeBody(clientId: string, accessToken: string): string {
+export function buildProfileTokenExchangeBody(
+  clientId: string,
+  accessToken: string,
+  audience: string = PROFILE_AUDIENCE,
+): string {
   return formEncode([
     ['grant_type', PROFILE_TOKEN_EXCHANGE_GRANT],
     ['client_id', clientId],
     ['subject_token', accessToken],
     ['subject_token_type', PROFILE_SUBJECT_TOKEN_TYPE],
-    ['audience', PROFILE_AUDIENCE],
+    ['audience', audience],
     ['scope', PROFILE_SCOPE],
   ]);
 }
@@ -296,16 +318,6 @@ const retryAfterFrom = (headers: Headers): number | null => {
   return ra !== null && /^\d{1,9}$/.test(ra.trim()) ? Number(ra.trim()) : null;
 };
 
-/** Strip any copy of `secret` from a string the server sent back. */
-const mask = (text: string | null, secrets: string[]): string | null => {
-  if (text === null) return null;
-  let out = text;
-  for (const s of secrets) {
-    if (s.length >= 8) out = out.split(s).join('[redacted]');
-  }
-  return out;
-};
-
 /**
  * Read and edit the signed-in user's own Hawcx profile from the app.
  *
@@ -322,6 +334,7 @@ export class HawcxProfileClient {
   private readonly meUrl: string;
   private readonly clientId: string;
   private readonly configId: string;
+  private readonly audience: string;
   private readonly timeoutMs: number;
   private readonly fetchImpl: typeof fetch;
   private readonly now: () => number;
@@ -347,6 +360,11 @@ export class HawcxProfileClient {
     if (config === '') throw new HawcxProfileError('invalid_input', 'configId is required');
     this.clientId = id;
     this.configId = config;
+    const audience = options.audience === undefined ? PROFILE_AUDIENCE : options.audience;
+    if (typeof audience !== 'string' || !/^[\x21-\x7e]+$/.test(audience)) {
+      throw new HawcxProfileError('invalid_input', 'audience must be a non-empty string');
+    }
+    this.audience = audience;
     const t = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     if (typeof t !== 'number' || !Number.isFinite(t) || t <= 0) {
       throw new HawcxProfileError('invalid_input', 'timeoutMs must be a positive number');
@@ -395,25 +413,39 @@ export class HawcxProfileClient {
     call: (profileToken: string) => Promise<HawcxProfile>,
   ): Promise<HawcxProfile> {
     const subject = checkToken(accessToken);
+    const generation = this.generation;
     const reused = this.usable(subject);
     const first = reused ?? (await this.exchange(subject));
     try {
-      return await call(first.token);
+      return await this.callAndDropOnRefusal(first, call);
     } catch (error) {
       // A cached token the service no longer accepts (for example after a
       // signing-key rotation): exchange once more and retry once. A 401 means
-      // the request did not run, so a PATCH is safe to repeat.
-      if (reused && error instanceof HawcxProfileError && error.code === 'unauthorized') {
-        this.drop(first);
-        const fresh = await this.exchange(subject);
-        return call(fresh.token);
-      }
-      if (
+      // the request did not run, so a PATCH is safe to repeat. Not after
+      // clearCache(): the user signed out while this call was in flight.
+      const retry =
+        reused !== null &&
+        generation === this.generation &&
         error instanceof HawcxProfileError &&
-        (error.code === 'unauthorized' || error.code === 'forbidden')
-      ) {
-        this.drop(first);
-      }
+        error.code === 'unauthorized';
+      if (!retry) throw error;
+      const fresh = await this.exchange(subject);
+      return this.callAndDropOnRefusal(fresh, call);
+    }
+  }
+
+  /** Run `call`; forget the token if the service refused it. */
+  private async callAndDropOnRefusal(
+    token: CachedToken,
+    call: (profileToken: string) => Promise<HawcxProfile>,
+  ): Promise<HawcxProfile> {
+    try {
+      return await call(token.token);
+    } catch (error) {
+      const refused =
+        error instanceof HawcxProfileError &&
+        (error.code === 'unauthorized' || error.code === 'forbidden');
+      if (refused) this.drop(token);
       throw error;
     }
   }
@@ -443,15 +475,14 @@ export class HawcxProfileClient {
 
   private async doExchange(subject: string): Promise<CachedToken> {
     const generation = this.generation;
-    const res = await this.send(this.tokenEndpoint, {
+    const { res, text } = await this.send(this.tokenEndpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
         Accept: 'application/json',
       },
-      body: buildProfileTokenExchangeBody(this.clientId, subject),
+      body: buildProfileTokenExchangeBody(this.clientId, subject, this.audience),
     });
-    const text = await this.readText(res);
     const data = parseJsonObject(text);
     if (!res.ok) {
       throw exchangeError(res.status, res.headers, data, [subject]);
@@ -464,14 +495,16 @@ export class HawcxProfileClient {
     }
     const nowS = Math.floor(this.now() / 1000);
     const expiresIn = data?.expires_in;
-    const own =
-      jwtExpiry(token) ??
-      (typeof expiresIn === 'number' && Number.isFinite(expiresIn) && expiresIn > 0
+    const fromExpiresIn =
+      typeof expiresIn === 'number' && Number.isFinite(expiresIn) && expiresIn > 0
         ? nowS + Math.floor(expiresIn)
-        : null);
-    const subjectExp = jwtExpiry(subject);
-    // Never outlive the access token it came from; with neither expiry known, use it once.
-    const candidates = [own, subjectExp].filter((v): v is number => v !== null);
+        : null;
+    // The earliest of: the token's own exp, now + expires_in (robust to a
+    // device clock that runs fast or slow), and the access token's exp (never
+    // outlive the token it came from). With none known, use it once.
+    const candidates = [jwtExpiry(token), fromExpiresIn, jwtExpiry(subject)].filter(
+      (v): v is number => v !== null,
+    );
     const expiresAtS = candidates.length ? Math.min(...candidates) : nowS;
     const entry: CachedToken = { subject, token, expiresAtS };
     if (generation === this.generation) this.cached = entry;
@@ -490,8 +523,7 @@ export class HawcxProfileClient {
       'X-Config-Id': this.configId,
     };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
-    const res = await this.send(this.meUrl, { method, headers, body });
-    const text = await this.readText(res);
+    const { res, text } = await this.send(this.meUrl, { method, headers, body });
     const data = parseJsonObject(text);
     if (!res.ok) {
       throw profileError(res.status, res.headers, data, [profileToken, subject]);
@@ -506,37 +538,49 @@ export class HawcxProfileClient {
     return data as HawcxProfile;
   }
 
-  private async send(url: string, init: RequestInit): Promise<Response> {
+  /**
+   * One request, response and body, under a single deadline. The deadline
+   * holds even when an injected fetch ignores the abort signal.
+   */
+  private async send(url: string, init: RequestInit): Promise<{ res: Response; text: string }> {
     const controller = typeof AbortController === 'function' ? new AbortController() : null;
-    let timedOut = false;
-    const timer = setTimeout(() => {
-      timedOut = true;
-      controller?.abort();
-    }, this.timeoutMs);
-    try {
-      return await this.fetchImpl(url, {
-        ...init,
-        signal: controller?.signal,
-        credentials: 'omit',
-        redirect: 'manual',
-      } as RequestInit);
-    } catch {
-      if (timedOut) {
-        throw new HawcxProfileError('timeout', `Request timed out after ${this.timeoutMs} ms`);
+    // Called unbound: a browser's fetch throws "Illegal invocation" with `this` set.
+    const fetchFn = this.fetchImpl;
+    const run = async () => {
+      let res: Response;
+      try {
+        res = await fetchFn(url, {
+          ...init,
+          signal: controller?.signal,
+          credentials: 'omit',
+          // Honoured on web; React Native's fetch follows redirects regardless.
+          redirect: 'manual',
+        } as RequestInit);
+      } catch {
+        throw new HawcxProfileError('network_error', 'Request failed before a response arrived');
       }
-      throw new HawcxProfileError('network_error', 'Request failed before a response arrived');
+      try {
+        return { res, text: await res.text() };
+      } catch {
+        throw new HawcxProfileError('invalid_response', 'Response body could not be read', {
+          status: res.status,
+        });
+      }
+    };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const deadline = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => {
+        reject(new HawcxProfileError('timeout', `Request timed out after ${this.timeoutMs} ms`));
+        controller?.abort();
+      }, this.timeoutMs);
+    });
+    const request = run();
+    // The loser of the race must not surface as an unhandled rejection.
+    void request.catch(() => undefined);
+    try {
+      return await Promise.race([request, deadline]);
     } finally {
       clearTimeout(timer);
-    }
-  }
-
-  private async readText(res: Response): Promise<string> {
-    try {
-      return await res.text();
-    } catch {
-      throw new HawcxProfileError('invalid_response', 'Response body could not be read', {
-        status: res.status,
-      });
     }
   }
 }
@@ -587,8 +631,8 @@ function exchangeError(
   data: Record<string, unknown> | null,
   secrets: string[],
 ): HawcxProfileError {
-  const oauthError = mask(cleanText(data?.error), secrets);
-  const detail = mask(cleanText(data?.error_description) ?? cleanText(data?.message), secrets);
+  const oauthError = cleanText(data?.error, secrets);
+  const detail = cleanText(data?.error_description, secrets) ?? cleanText(data?.message, secrets);
   let code: HawcxProfileErrorCode = 'exchange_failed';
   if (status === 401 && oauthError === 'invalid_client') {
     code = 'exchange_not_enabled';
@@ -623,9 +667,9 @@ function profileError(
   data: Record<string, unknown> | null,
   secrets: string[],
 ): HawcxProfileError {
-  const title = cleanText(data?.title);
+  const title = cleanText(data?.title, secrets);
   // Kong answers {"message": ...}, the service answers problem+json.
-  const detail = mask(cleanText(data?.detail) ?? title ?? cleanText(data?.message), secrets);
+  const detail = cleanText(data?.detail, secrets) ?? title ?? cleanText(data?.message, secrets);
   let code: HawcxProfileErrorCode;
   switch (status) {
     case 401:
