@@ -22,6 +22,8 @@ export const PROFILE_SCOPE = 'profile:self';
 /** Exchange again this many seconds before the cached profile token expires. */
 const TOKEN_SKEW_S = 30;
 const DEFAULT_TIMEOUT_MS = 10000;
+/** setTimeout's limit; larger values fire at once. */
+const MAX_TIMEOUT_MS = 2147483647;
 const MAX_TOKEN_LENGTH = 16384;
 const MAX_DETAIL_LENGTH = 300;
 
@@ -366,8 +368,8 @@ export class HawcxProfileClient {
     }
     this.audience = audience;
     const t = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-    if (typeof t !== 'number' || !Number.isFinite(t) || t <= 0) {
-      throw new HawcxProfileError('invalid_input', 'timeoutMs must be a positive number');
+    if (typeof t !== 'number' || !Number.isFinite(t) || t <= 0 || t > MAX_TIMEOUT_MS) {
+      throw new HawcxProfileError('invalid_input', 'timeoutMs must be between 1 and 2147483647');
     }
     this.timeoutMs = t;
     const f = options.fetch ?? (typeof fetch === 'function' ? fetch : undefined);
@@ -499,13 +501,14 @@ export class HawcxProfileClient {
       typeof expiresIn === 'number' && Number.isFinite(expiresIn) && expiresIn > 0
         ? nowS + Math.floor(expiresIn)
         : null;
-    // The earliest of: the token's own exp, now + expires_in (robust to a
-    // device clock that runs fast or slow), and the access token's exp (never
-    // outlive the token it came from). With none known, use it once.
-    const candidates = [jwtExpiry(token), fromExpiresIn, jwtExpiry(subject)].filter(
+    // Prefer expires_in: it is relative, so a device clock that runs fast or
+    // slow doesn't matter, and the OP already caps it at the access token's
+    // remaining lifetime. Without it, the earlier of the two exp claims (never
+    // outlive the access token). With nothing known, use the token once.
+    const claims = [jwtExpiry(token), jwtExpiry(subject)].filter(
       (v): v is number => v !== null,
     );
-    const expiresAtS = candidates.length ? Math.min(...candidates) : nowS;
+    const expiresAtS = fromExpiresIn ?? (claims.length ? Math.min(...claims) : nowS);
     const entry: CachedToken = { subject, token, expiresAtS };
     if (generation === this.generation) this.cached = entry;
     return entry;

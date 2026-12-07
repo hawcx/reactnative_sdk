@@ -174,13 +174,13 @@ describe('HawcxProfileClient', () => {
     expect(exchanges()).toBe(2);
   });
 
-  it('never keeps the profile token past the access token expiry', async () => {
+  it('without expires_in, never keeps the profile token past the access token expiry', async () => {
     const shortAccess = jwt({ sub: 'u1', exp: NOW_S + 60 });
-    const longProfileToken = jwt({ exp: NOW_S + 3600 });
+    const longProfileToken = exchangeOk(jwt({ exp: NOW_S + 3600 }), { expires_in: undefined });
     const { client, exchanges, advance } = setup([
-      exchangeOk(longProfileToken),
+      longProfileToken,
       profileOk(),
-      exchangeOk(longProfileToken),
+      longProfileToken,
       profileOk(),
     ]);
     await client.getMyProfile(shortAccess);
@@ -523,6 +523,7 @@ describe('profile helper inputs', () => {
       { ...base, clientId: ' ', configId: 'c' },
       { ...base, clientId: 'a', configId: '' },
       { ...base, clientId: 'a', configId: 'c', timeoutMs: 0 },
+      { ...base, clientId: 'a', configId: 'c', timeoutMs: 2147483648 },
     ];
     for (const options of bad) {
       expect(() => new HawcxProfileClient(options)).toThrow(HawcxProfileError);
@@ -579,7 +580,7 @@ describe('HawcxProfileClient edge cases', () => {
     expect(err.message).not.toContain(longAccess.slice(0, 40));
   });
 
-  it('expires the cache at expires_in when it is earlier than the exp claim', async () => {
+  it('expires the cache at expires_in, not the exp claim', async () => {
     const { client, exchanges, advance } = setup([
       exchangeOk(PROFILE_TOKEN, { expires_in: 60 }),
       profileOk(),
@@ -590,6 +591,44 @@ describe('HawcxProfileClient edge cases', () => {
     advance(31);
     await client.getMyProfile(ACCESS);
     expect(exchanges()).toBe(2);
+  });
+
+  it('caches by expires_in when the device clock runs fast', async () => {
+    // The device is 10 minutes ahead: both exp claims already look past.
+    const access = jwt({ sub: 'u1', exp: NOW_S - 300 });
+    const { client, exchanges, advance } = setup([
+      exchangeOk(jwt({ exp: NOW_S - 300 }), { expires_in: 300 }),
+      profileOk(),
+      profileOk(),
+    ]);
+    await client.getMyProfile(access);
+    advance(60);
+    await client.getMyProfile(access);
+    expect(exchanges()).toBe(1);
+  });
+
+  it('does not cache a retry exchange that clearCache overtook', async () => {
+    const { client, exchanges } = setup([
+      exchangeOk(),
+      profileOk(),
+      { status: 401, body: {} },
+      exchangeOk(),
+      profileOk(),
+      exchangeOk(),
+      profileOk(),
+    ]);
+    await client.getMyProfile(ACCESS);
+    // Sign out while the retry's exchange is on the wire.
+    const signOutDuringRetry = (async () => {
+      while (exchanges() < 2) {
+        await Promise.resolve();
+      }
+      client.clearCache();
+    })();
+    await client.getMyProfile(ACCESS);
+    await signOutDuringRetry;
+    await client.getMyProfile(ACCESS);
+    expect(exchanges()).toBe(3);
   });
 
   it('sends a configured audience', async () => {
