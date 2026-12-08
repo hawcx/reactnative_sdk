@@ -680,6 +680,7 @@ describe('HawcxProfileClient edge cases', () => {
   it('calls fetch unbound, as a browser fetch requires', async () => {
     const seen: unknown[] = [];
     const strictFetch = function (this: unknown) {
+      'use strict';
       seen.push(this);
       return Promise.reject(new TypeError('stop'));
     } as unknown as typeof fetch;

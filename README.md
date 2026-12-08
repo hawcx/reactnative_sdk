@@ -364,6 +364,10 @@ How it works:
 Server requirements: the Hawcx OP must support the public-client token exchange, and
 your OAuth client must have **Allow profile access for this app's own user** turned on.
 Otherwise calls fail with `HawcxProfileError` code `exchange_not_enabled`.
+`clientId` must be the client that redeemed the sign-in code: an unknown one also reports
+`exchange_not_enabled`, and a different client of the same tenant reports
+`access_token_invalid` (which asks the app to sign in again, so a misconfigured app loops).
+Check `error.detail` to tell these apart.
 
 Errors are `HawcxProfileError` with a `code`: `exchange_not_enabled`,
 `access_token_invalid` (sign in again), `exchange_failed`, `unauthorized`, `forbidden`,

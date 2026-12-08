@@ -24,12 +24,7 @@ import type {
 } from './v6Types';
 import { routeWebLoginScan, type HawcxV6QrApprovalResult } from './v6WebLogin';
 
-export {
-  HawcxProfileClient,
-  HawcxProfileError,
-  PROFILE_AUDIENCE,
-  PROFILE_SCOPE,
-} from './profile';
+export { HawcxProfileClient, HawcxProfileError, PROFILE_AUDIENCE, PROFILE_SCOPE } from './profile';
 export type {
   HawcxProfile,
   HawcxProfileClientOptions,
