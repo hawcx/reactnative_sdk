@@ -439,6 +439,308 @@ describe('HawcxTokenClient.exchangeCode', () => {
   });
 });
 
+const REFRESH = 'rt-0123456789-abcdefghij';
+const REVOKE_URL = `${BASE}/oauth2/revoke`;
+
+const refreshOk = (body: Record<string, unknown> = {}): Reply => ({
+  status: 200,
+  body: {
+    access_token: ACCESS,
+    token_type: 'Bearer',
+    expires_in: 300,
+    scope: 'email offline_access openid',
+    refresh_token: 'rt-rotated-0123456789',
+    ...body,
+  },
+});
+
+/** A fetch whose answers the test releases by hand, to hold requests in flight. */
+function deferredSetup() {
+  const calls: Call[] = [];
+  const pending: ((reply: Exclude<Reply, Error>) => void)[] = [];
+  const fetchImpl = ((url: string, init: RequestInit) => {
+    calls.push({ url, init });
+    return new Promise((resolve) => {
+      pending.push((reply) => {
+        const text = JSON.stringify(reply.body ?? {});
+        resolve({
+          ok: reply.status >= 200 && reply.status < 300,
+          status: reply.status,
+          url,
+          headers: { get: () => null },
+          text: async () => text,
+        });
+      });
+    });
+  }) as unknown as typeof fetch;
+  const client = new HawcxTokenClient({
+    baseUrl: BASE,
+    configId: 'cfg-123',
+    clientId: CLIENT_ID,
+    fetch: fetchImpl,
+  });
+  const release = (reply: Exclude<Reply, Error>) => pending.shift()?.(reply);
+  return { client, calls, release };
+}
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe('HawcxTokenClient.refresh', () => {
+  it('sends the refresh grant to the token endpoint as a public client', async () => {
+    const { client, calls } = setup([refreshOk()]);
+
+    await client.refresh(REFRESH);
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe(TOKEN_URL);
+    expect(calls[0].init.method).toBe('POST');
+    expect(headersOf(calls[0].init)).toEqual({
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Accept: 'application/json',
+      'X-Config-Id': 'cfg-123',
+    });
+    expect(form(calls[0].init)).toEqual({
+      grant_type: 'refresh_token',
+      refresh_token: REFRESH,
+      client_id: CLIENT_ID,
+    });
+  });
+
+  it('returns the new access token and the rotated refresh token', async () => {
+    const { client } = setup([refreshOk()]);
+
+    expect(await client.refresh(REFRESH)).toEqual({
+      accessToken: ACCESS,
+      refreshToken: 'rt-rotated-0123456789',
+      tokenType: 'Bearer',
+      expiresIn: 300,
+      scope: 'email offline_access openid',
+    });
+  });
+
+  it('leaves out fields the answer did not carry', async () => {
+    const { client } = setup([
+      refreshOk({ refresh_token: undefined, token_type: '', expires_in: -1, scope: undefined }),
+    ]);
+
+    expect(await client.refresh(REFRESH)).toEqual({ accessToken: ACCESS });
+  });
+
+  it('sends scope as its distinct words, sorted; a blank scope is not sent', async () => {
+    const { client, calls } = setup([refreshOk(), refreshOk()]);
+
+    await client.refresh(REFRESH, { scope: ' profile openid\topenid email ' });
+    await client.refresh(`${REFRESH}-2`, { scope: '  ' });
+
+    expect(form(calls[0].init).scope).toBe('email openid profile');
+    expect(form(calls[1].init).scope).toBeUndefined();
+  });
+
+  it.each([[''], [42], ['has space'], ['x'.repeat(4097)]])(
+    'refuses a bad refresh token before sending (%#)',
+    async (token) => {
+      const { client, calls } = setup([]);
+
+      const error = await caught(client.refresh(token as unknown as string));
+
+      expect(error.code).toBe('invalid_input');
+      expect(calls).toHaveLength(0);
+    },
+  );
+
+  it('refuses a scope that is not a string', async () => {
+    const { client, calls } = setup([]);
+
+    const error = await caught(client.refresh(REFRESH, { scope: 7 as unknown as string }));
+
+    expect(error.code).toBe('invalid_input');
+    expect(calls).toHaveLength(0);
+  });
+
+  it.each([
+    [oauthErr(400, 'invalid_grant', 'Invalid refresh token'), 'refresh_token_invalid'],
+    [oauthErr(400, 'invalid_scope', 'Requested scope exceeds the granted scope'), 'invalid_scope'],
+    [oauthErr(400, 'unauthorized_client', 'Client is not allowed'), 'refresh_not_allowed'],
+    [oauthErr(400, 'unsupported_grant_type'), 'refresh_unavailable'],
+    [oauthErr(401, 'invalid_client', 'client authentication failed'), 'client_not_allowed'],
+    [oauthErr(400, 'invalid_request', 'Unknown client'), 'client_not_allowed'],
+    [oauthErr(503, 'invalid_grant'), 'unavailable'],
+    [{ status: 500, body: 'oops' }, 'refresh_failed'],
+  ])('maps refusals (%#)', async (reply, code) => {
+    const { client } = setup([reply as Reply]);
+
+    expect((await caught(client.refresh(REFRESH))).code).toBe(code);
+  });
+
+  it('keeps Retry-After on a 429', async () => {
+    const { client } = setup([oauthErr(429, 'slow_down', undefined, { 'Retry-After': '9' })]);
+
+    expect(await caught(client.refresh(REFRESH))).toMatchObject({
+      code: 'unavailable',
+      status: 429,
+      retryAfter: 9,
+    });
+  });
+
+  it('never puts the refresh token in the error', async () => {
+    const { client } = setup([oauthErr(400, 'invalid_grant', `token ${REFRESH} is spent`)]);
+
+    const error = await caught(client.refresh(REFRESH));
+
+    expect(error.message).not.toContain(REFRESH);
+    expect(error.detail).toBe('token [redacted] is spent');
+  });
+
+  it('maps a 2xx without an access_token to invalid_response', async () => {
+    const { client } = setup([refreshOk({ access_token: undefined })]);
+
+    expect((await caught(client.refresh(REFRESH))).code).toBe('invalid_response');
+  });
+
+  it('maps a failed fetch to network_error', async () => {
+    const { client } = setup([new TypeError('Network request failed')]);
+
+    expect((await caught(client.refresh(REFRESH))).code).toBe('network_error');
+  });
+
+  it('shares one request between concurrent refreshes of the same token', async () => {
+    const { client, calls, release } = deferredSetup();
+
+    const a = client.refresh(`${REFRESH}-shared`);
+    const b = client.refresh(`${REFRESH}-shared`, { scope: '' });
+    await flush();
+    expect(calls).toHaveLength(1);
+    release(refreshOk() as Exclude<Reply, Error>);
+    const [ra, rb] = await Promise.all([a, b]);
+
+    expect(ra).toEqual(rb);
+    expect(ra).not.toBe(rb);
+  });
+
+  it('gives each waiting caller its own copy of a shared error', async () => {
+    const { client, calls, release } = deferredSetup();
+
+    const a = caught(client.refresh(`${REFRESH}-err`));
+    const b = caught(client.refresh(`${REFRESH}-err`));
+    await flush();
+    release(oauthErr(400, 'invalid_grant') as Exclude<Reply, Error>);
+    const [ea, eb] = await Promise.all([a, b]);
+
+    expect(calls).toHaveLength(1);
+    expect(ea.code).toBe('refresh_token_invalid');
+    expect(eb.code).toBe('refresh_token_invalid');
+    expect(ea).not.toBe(eb);
+  });
+
+  it('refuses, without sending, a refresh of a token already in flight with another scope', async () => {
+    const { client, calls, release } = deferredSetup();
+
+    const a = client.refresh(`${REFRESH}-s`);
+    const b = caught(client.refresh(`${REFRESH}-s`, { scope: 'openid' }));
+    const c = caught(client.refresh(`${REFRESH}-s`, { scope: 'email offline_access openid' }));
+    await flush();
+
+    expect(calls).toHaveLength(1);
+    expect((await b).code).toBe('refresh_in_progress');
+    expect((await c).code).toBe('refresh_in_progress');
+    release(refreshOk() as Exclude<Reply, Error>);
+    await expect(a).resolves.toBeDefined();
+  });
+
+  it('goes upstream again once the earlier refresh settled', async () => {
+    const { client, calls, release } = deferredSetup();
+
+    const a = client.refresh(`${REFRESH}-again`);
+    await flush();
+    release(refreshOk() as Exclude<Reply, Error>);
+    await a;
+
+    const b = client.refresh(`${REFRESH}-again`, { scope: 'openid' });
+    await flush();
+    expect(calls).toHaveLength(2);
+    release(oauthErr(400, 'invalid_grant') as Exclude<Reply, Error>);
+    expect((await caught(b)).code).toBe('refresh_token_invalid');
+  });
+
+  it('shares a refresh across two clients holding the same token', async () => {
+    const first = deferredSetup();
+    const second = new HawcxTokenClient({
+      baseUrl: 'https://API.example.com:443',
+      configId: 'cfg-123',
+      clientId: CLIENT_ID,
+      fetch: (() =>
+        Promise.reject(new Error('second client must not send'))) as unknown as typeof fetch,
+    });
+
+    const a = first.client.refresh(`${REFRESH}-two`);
+    const b = second.refresh(`${REFRESH}-two`);
+    await flush();
+    first.release(refreshOk() as Exclude<Reply, Error>);
+
+    expect(await b).toEqual(await a);
+    expect(first.calls).toHaveLength(1);
+  });
+});
+
+describe('HawcxTokenClient.revoke', () => {
+  it('posts the refresh token to the revocation endpoint as a public client', async () => {
+    const { client, calls } = setup([{ status: 200, body: '' }]);
+
+    await expect(client.revoke(REFRESH)).resolves.toBeUndefined();
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe(REVOKE_URL);
+    expect(calls[0].init.method).toBe('POST');
+    expect(headersOf(calls[0].init)).toEqual({
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Accept: 'application/json',
+      'X-Config-Id': 'cfg-123',
+    });
+    expect(form(calls[0].init)).toEqual({
+      token: REFRESH,
+      token_type_hint: 'refresh_token',
+      client_id: CLIENT_ID,
+    });
+  });
+
+  it('uses revocationEndpoint when set', async () => {
+    const { client, calls } = setup([{ status: 200, body: '' }], {
+      revocationEndpoint: 'https://login.example.com/oauth2/revoke',
+    });
+
+    await client.revoke(REFRESH);
+
+    expect(calls[0].url).toBe('https://login.example.com/oauth2/revoke');
+  });
+
+  it('refuses a bad token before sending', async () => {
+    const { client, calls } = setup([]);
+
+    expect((await caught(client.revoke(''))).code).toBe('invalid_input');
+    expect(calls).toHaveLength(0);
+  });
+
+  it.each([
+    [oauthErr(503, 'temporarily_unavailable', 'Service unavailable'), 'unavailable'],
+    [oauthErr(429, 'slow_down'), 'unavailable'],
+    [oauthErr(401, 'invalid_client'), 'client_not_allowed'],
+    [oauthErr(400, 'invalid_request', 'token is required'), 'revoke_failed'],
+  ])('maps refusals (%#)', async (reply, code) => {
+    const { client } = setup([reply]);
+
+    expect((await caught(client.revoke(REFRESH))).code).toBe(code);
+  });
+
+  it('maps a failed fetch to network_error and never puts the token in an error', async () => {
+    const a = setup([new TypeError('Network request failed')]);
+    const b = setup([oauthErr(400, 'invalid_request', `bad ${REFRESH}`)]);
+
+    expect((await caught(a.client.revoke(REFRESH))).code).toBe('network_error');
+    const error = await caught(b.client.revoke(REFRESH));
+    expect(error.message).not.toContain(REFRESH);
+  });
+});
+
 describe('HawcxTokenClient options', () => {
   const base = { baseUrl: BASE, configId: 'cfg-123', clientId: CLIENT_ID };
 
@@ -449,6 +751,7 @@ describe('HawcxTokenClient options', () => {
     [{ ...base, configId: '' }],
     [{ ...base, issuer: 'not a url' }],
     [{ ...base, timeoutMs: 0 }],
+    [{ ...base, revocationEndpoint: 'http://api.example.com/oauth2/revoke' }],
   ])('refuses bad options (%#)', (options) => {
     expect(() => new HawcxTokenClient(options as HawcxTokenClientOptions)).toThrow(HawcxTokenError);
   });

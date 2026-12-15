@@ -6,8 +6,10 @@
  * PKCE verifier (`HawcxV6CompletedPayload.authCode` / `.codeVerifier`).
  * {@link HawcxTokenClient.exchangeCode} redeems them at `/oauth2/token` for an
  * ID token and an access token, the same call the backend SDKs make, without
- * a client secret or key. An app with its own backend should send the code
- * and verifier there instead and redeem them with a backend SDK.
+ * a client secret or key. {@link HawcxTokenClient.refresh} and
+ * {@link HawcxTokenClient.revoke} use the refresh token, when Hawcx issued one.
+ * An app with its own backend should send the code and verifier there instead
+ * and redeem them with a backend SDK.
  *
  * This module has no React Native imports; it only needs `fetch`.
  */
@@ -29,6 +31,8 @@ import {
 
 const DEFAULT_TIMEOUT_MS = 10000;
 const MAX_CODE_LENGTH = 4096;
+/** Longest refresh token accepted (same cap as the backend SDKs). */
+const MAX_REFRESH_TOKEN_LENGTH = 4096;
 
 export type HawcxTokenErrorCode =
   /** A bad argument; nothing was sent. */
@@ -44,12 +48,35 @@ export type HawcxTokenErrorCode =
    * `invalid_request` "Unknown client" / "Invalid client_id format").
    */
   | 'client_not_allowed'
-  /** Any other token-endpoint refusal. */
+  /** Any other refusal of a code exchange. */
   | 'exchange_failed'
   /**
-   * 429 or 503; see `retryAfter`. The code may already be spent: retry once
-   * with the same code only while it is still fresh, and start a new sign-in
-   * if that answers `invalid_grant`.
+   * The refresh token was refused (`invalid_grant`): spent, revoked, expired,
+   * its session ended, or refresh tokens are turned off for the project or
+   * client. Sign the user in again.
+   */
+  | 'refresh_token_invalid'
+  /** The refresh asked for a scope wider than the grant, or without `openid`. */
+  | 'invalid_scope'
+  /** This client may not use refresh tokens (`unauthorized_client`). */
+  | 'refresh_not_allowed'
+  /** The server has refresh tokens turned off entirely (`unsupported_grant_type`). */
+  | 'refresh_unavailable'
+  /**
+   * This refresh token is already being refreshed with another scope; nothing
+   * was sent. Wait for that call and use the refresh token it returns.
+   */
+  | 'refresh_in_progress'
+  /** Any other refusal of a refresh. */
+  | 'refresh_failed'
+  /** Any other refusal of a revocation. */
+  | 'revoke_failed'
+  /**
+   * 429 or 503; see `retryAfter`. A refresh token is normally still live:
+   * retry with the same one, and sign in again if that answers
+   * `refresh_token_invalid`. A code may already be spent: retry once with the
+   * same code only while it is still fresh, and start a new sign-in if that
+   * answers `invalid_grant`.
    */
   | 'unavailable'
   /** The ID token is not for this app: wrong `aud`/`azp`, `iss` or `nonce`, no `sub`, or not a JWT. */
@@ -110,6 +137,8 @@ export type HawcxTokenClientOptions = {
   clientId: string;
   /** Token endpoint. Default `{baseUrl}/oauth2/token`. */
   tokenEndpoint?: string;
+  /** Revocation endpoint. Default `{baseUrl}/oauth2/revoke`. */
+  revocationEndpoint?: string;
   /**
    * The OP's issuer (discovery `issuer`). When set, the ID token's `iss` must
    * match it (a trailing slash is ignored). When unset, `iss` is not checked.
@@ -157,8 +186,90 @@ export type HawcxCodeExchangeResult = {
   refreshToken?: string;
 };
 
+export type HawcxRefreshOptions = {
+  /**
+   * Scope to ask for: the original grant or narrower, and it must include
+   * `openid`. Omitted or blank: the original scope.
+   */
+  scope?: string;
+};
+
+export type HawcxRefreshResult = {
+  /** The new access token. */
+  accessToken: string;
+  /**
+   * The rotated refresh token. Hawcx rotates on every refresh: store this one
+   * and drop the old one, which is now spent.
+   */
+  refreshToken?: string;
+  /** `token_type` (`Bearer`), when present. */
+  tokenType?: string;
+  /** Access-token lifetime in seconds, when present. */
+  expiresIn?: number;
+  /** Space-separated scopes granted, when present. */
+  scope?: string;
+};
+
 const optionalString = (v: unknown): string | undefined =>
   typeof v === 'string' && v !== '' ? v : undefined;
+
+const expiresInFrom = (v: unknown): number | undefined =>
+  typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : undefined;
+
+const checkRefreshToken = (token: unknown): string => {
+  if (typeof token !== 'string' || token === '') throw invalidInput('refreshToken is required');
+  if (token.length > MAX_REFRESH_TOKEN_LENGTH || !isPrintableToken(token)) {
+    throw invalidInput('refreshToken is malformed');
+  }
+  return token;
+};
+
+/** Unicode code-point order, the same in every Hawcx SDK. */
+function compareCodePoints(a: string, b: string): number {
+  const x = Array.from(a);
+  const y = Array.from(b);
+  for (let i = 0; i < x.length && i < y.length; i++) {
+    const d = (x[i].codePointAt(0) ?? 0) - (y[i].codePointAt(0) ?? 0);
+    if (d !== 0) return d;
+  }
+  return x.length - y.length;
+}
+
+/**
+ * `scope` as sent: its distinct words, sorted and joined by one space (the
+ * server compares scopes as a set, so calls naming the same words share one
+ * request). Missing or blank: undefined, as the server treats a blank scope.
+ */
+function normalizeScope(scope: unknown): string | undefined {
+  if (scope === undefined || scope === null) return undefined;
+  if (typeof scope !== 'string') throw invalidInput('scope must be a string');
+  const words = Array.from(new Set(scope.split(/[ \t\n\v\f\r]+/).filter((w) => w !== '')));
+  return words.length === 0 ? undefined : words.sort(compareCodePoints).join(' ');
+}
+
+/**
+ * Refreshes in flight, keyed by the refresh token alone and shared by every
+ * client in the app. Hawcx rotates refresh tokens and treats a second use of a
+ * spent one as theft (it revokes the whole token family), so a token must
+ * never be sent twice: a second call with the same scope shares the request,
+ * one with another scope is refused without sending.
+ */
+const inflightRefreshes = new Map<
+  string,
+  { scope: string | undefined; promise: Promise<HawcxRefreshResult> }
+>();
+
+/** A caller's own copy of a shared refresh error. */
+const copyTokenError = (error: unknown): unknown =>
+  error instanceof HawcxTokenError
+    ? new HawcxTokenError(error.code, error.message, {
+        status: error.status,
+        oauthError: error.oauthError,
+        detail: error.detail,
+        retryAfter: error.retryAfter,
+        requestId: error.requestId,
+      })
+    : error;
 
 /**
  * Redeems the embedded sign-in's authorization code from the app itself, as a
@@ -178,6 +289,7 @@ const optionalString = (v: unknown): string | undefined =>
  */
 export class HawcxTokenClient {
   private readonly tokenEndpoint: string;
+  private readonly revocationEndpoint: string;
   private readonly clientId: string;
   private readonly configId: string;
   private readonly issuer: string | null;
@@ -190,6 +302,11 @@ export class HawcxTokenClient {
     this.tokenEndpoint = parseHttpsUrl(
       options.tokenEndpoint ?? `${base}/oauth2/token`,
       'tokenEndpoint',
+      invalidInput,
+    );
+    this.revocationEndpoint = parseHttpsUrl(
+      options.revocationEndpoint ?? `${base}/oauth2/revoke`,
+      'revocationEndpoint',
       invalidInput,
     );
     this.clientId = requiredString(options.clientId, 'clientId', invalidInput);
@@ -249,24 +366,9 @@ export class HawcxTokenClient {
     ];
     if (redirectUri !== undefined) fields.push(['redirect_uri', redirectUri]);
 
-    const secrets = [code, codeVerifier];
-    const { res, text } = await sendWithDeadline(
-      this.fetchImpl,
-      this.tokenEndpoint,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          Accept: 'application/json',
-          'X-Config-Id': this.configId,
-        },
-        body: formEncode(fields),
-      },
-      this.timeoutMs,
-      (failure, message, status) => new HawcxTokenError(failure, message, { status }),
-    );
-    const data = parseJsonObject(text);
-    if (!res.ok) throw tokenError(res.status, res.headers, data, secrets);
+    const { res, data } = await this.post(this.tokenEndpoint, fields);
+    if (!res.ok)
+      throw endpointError('exchange', res.status, res.headers, data, [code, codeVerifier]);
     if (!data) {
       throw new HawcxTokenError('invalid_response', 'Token endpoint returned an unexpected body', {
         status: res.status,
@@ -292,15 +394,143 @@ export class HawcxTokenClient {
     if (accessToken !== undefined) result.accessToken = accessToken;
     const tokenType = optionalString(data.token_type);
     if (tokenType !== undefined) result.tokenType = tokenType;
-    const expiresIn = data.expires_in;
-    if (typeof expiresIn === 'number' && Number.isFinite(expiresIn) && expiresIn > 0) {
-      result.expiresIn = Math.floor(expiresIn);
-    }
+    const expiresIn = expiresInFrom(data.expires_in);
+    if (expiresIn !== undefined) result.expiresIn = expiresIn;
     const scope = optionalString(data.scope);
     if (scope !== undefined) result.scope = scope;
     const refreshToken = optionalString(data.refresh_token);
     if (refreshToken !== undefined) result.refreshToken = refreshToken;
     return result;
+  }
+
+  /**
+   * Trade a refresh token for a new access token (RFC 6749 §6), as a public
+   * client. Hawcx rotates refresh tokens: store the returned `refreshToken`
+   * and drop the old one, which is spent.
+   *
+   * Presenting a spent refresh token makes Hawcx revoke the whole token
+   * family, which signs the user out. So concurrent calls with the same token
+   * and scope share one request and its result, and a concurrent call with
+   * the same token and another scope fails with `refresh_in_progress` without
+   * sending. This covers calls that overlap in this JavaScript runtime only:
+   * read, refresh and store the token inside one lock in your app, so a
+   * caller never refreshes with a token that was already rotated. Never retries.
+   *
+   * After `unavailable` the token is normally still live: retry with the same
+   * one after `retryAfter`. After `network_error`, `timeout` or
+   * `invalid_response` the server may have rotated it already, so the user
+   * may have to sign in again (a retry answers `refresh_token_invalid`).
+   */
+  refresh(refreshToken: string, options: HawcxRefreshOptions = {}): Promise<HawcxRefreshResult> {
+    let token: string;
+    let scope: string | undefined;
+    try {
+      token = checkRefreshToken(refreshToken);
+      if (!isObject(options)) throw invalidInput('options must be an object');
+      scope = normalizeScope(options.scope);
+    } catch (error) {
+      return Promise.reject(error);
+    }
+    let shared: Promise<HawcxRefreshResult>;
+    const running = inflightRefreshes.get(token);
+    if (running !== undefined) {
+      if (running.scope !== scope) {
+        return Promise.reject(
+          new HawcxTokenError(
+            'refresh_in_progress',
+            'This refresh token is already being refreshed with another scope',
+          ),
+        );
+      }
+      shared = running.promise;
+    } else {
+      const entry = { scope, promise: this.refreshUpstream(token, scope) };
+      inflightRefreshes.set(token, entry);
+      const clear = () => {
+        if (inflightRefreshes.get(token) === entry) inflightRefreshes.delete(token);
+      };
+      // Registered before any caller's handler, so the entry is gone by the
+      // time a caller sees the result and might refresh again.
+      void entry.promise.then(clear, clear);
+      shared = entry.promise;
+    }
+    // Each caller gets its own copy, so no two callers share a mutable object.
+    return shared.then(
+      (result) => ({ ...result }),
+      (error: unknown) => Promise.reject(copyTokenError(error)),
+    );
+  }
+
+  /**
+   * Revoke a refresh token (RFC 7009), as a public client: Hawcx revokes its
+   * whole rotation chain. Resolves when the server accepted the request; it
+   * answers the same whether or not the token was live, so this does not say
+   * that anything was revoked. Call it on sign-out, then forget the tokens.
+   * After `unavailable`, `network_error` or `timeout` the token may still be
+   * live: retry.
+   */
+  async revoke(refreshToken: string): Promise<void> {
+    const token = checkRefreshToken(refreshToken);
+    const { res, data } = await this.post(this.revocationEndpoint, [
+      ['token', token],
+      ['token_type_hint', 'refresh_token'],
+      ['client_id', this.clientId],
+    ]);
+    if (!res.ok) throw endpointError('revoke', res.status, res.headers, data, [token]);
+  }
+
+  private async refreshUpstream(
+    token: string,
+    scope: string | undefined,
+  ): Promise<HawcxRefreshResult> {
+    const fields: [string, string][] = [
+      ['grant_type', 'refresh_token'],
+      ['refresh_token', token],
+      ['client_id', this.clientId],
+    ];
+    if (scope !== undefined) fields.push(['scope', scope]);
+    const { res, data } = await this.post(this.tokenEndpoint, fields);
+    if (!res.ok) throw endpointError('refresh', res.status, res.headers, data, [token]);
+    const accessToken = optionalString(data?.access_token);
+    if (!data || accessToken === undefined || !isPrintableToken(accessToken)) {
+      throw new HawcxTokenError('invalid_response', 'Token endpoint returned no access_token', {
+        status: res.status,
+        requestId: requestIdFrom(res.headers, data),
+      });
+    }
+    const result: HawcxRefreshResult = { accessToken };
+    const rotated = optionalString(data.refresh_token);
+    if (rotated !== undefined) result.refreshToken = rotated;
+    const tokenType = optionalString(data.token_type);
+    if (tokenType !== undefined) result.tokenType = tokenType;
+    const expiresIn = expiresInFrom(data.expires_in);
+    if (expiresIn !== undefined) result.expiresIn = expiresIn;
+    const granted = optionalString(data.scope);
+    if (granted !== undefined) result.scope = granted;
+    return result;
+  }
+
+  /** POST a form as this public client, with `X-Config-Id`, under the deadline. */
+  private async post(
+    url: string,
+    fields: [string, string][],
+  ): Promise<{ res: Response; data: Record<string, unknown> | null }> {
+    const { res, text } = await sendWithDeadline(
+      this.fetchImpl,
+      url,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Accept: 'application/json',
+          'X-Config-Id': this.configId,
+        },
+        body: formEncode(fields),
+      },
+      this.timeoutMs,
+      (failure, message, status) => new HawcxTokenError(failure, message, { status }),
+    );
+    return { res, data: parseJsonObject(text) };
   }
 
   private checkIdToken(
@@ -340,7 +570,17 @@ export class HawcxTokenClient {
   }
 }
 
-function tokenError(
+type Operation = 'exchange' | 'refresh' | 'revoke';
+
+const FAILED: Record<Operation, { code: HawcxTokenErrorCode; label: string }> = {
+  exchange: { code: 'exchange_failed', label: 'Code exchange' },
+  refresh: { code: 'refresh_failed', label: 'Refresh' },
+  revoke: { code: 'revoke_failed', label: 'Revocation' },
+};
+
+/** The error for a non-2xx answer. `secrets` are masked out of every text field. */
+function endpointError(
+  op: Operation,
   status: number,
   headers: Headers,
   data: Record<string, unknown> | null,
@@ -348,20 +588,30 @@ function tokenError(
 ): HawcxTokenError {
   const oauthError = cleanText(data?.error, secrets);
   const detail = cleanText(data?.error_description, secrets);
-  let code: HawcxTokenErrorCode = 'exchange_failed';
-  if (oauthError === 'invalid_grant') {
-    code = 'invalid_grant';
-  } else if (
+  const busy = status === 429 || status === 503;
+  const unknownClient =
     oauthError === 'invalid_client' ||
     (oauthError === 'invalid_request' &&
-      /^(unknown client|invalid client_id format)$/i.test(detail ?? ''))
-  ) {
-    code = 'client_not_allowed';
-  } else if (status === 429 || status === 503) {
+      /^(unknown client|invalid client_id format)$/i.test(detail ?? ''));
+  let code: HawcxTokenErrorCode = FAILED[op].code;
+  if (op === 'exchange') {
+    // A refused code is final whatever the status; see `unavailable`.
+    if (oauthError === 'invalid_grant') code = 'invalid_grant';
+    else if (unknownClient) code = 'client_not_allowed';
+    else if (busy) code = 'unavailable';
+  } else if (busy) {
+    // Before anything else: a 429 / 503 leaves the refresh token live.
     code = 'unavailable';
+  } else if (unknownClient) {
+    code = 'client_not_allowed';
+  } else if (op === 'refresh') {
+    if (oauthError === 'invalid_grant') code = 'refresh_token_invalid';
+    else if (oauthError === 'invalid_scope') code = 'invalid_scope';
+    else if (oauthError === 'unauthorized_client') code = 'refresh_not_allowed';
+    else if (oauthError === 'unsupported_grant_type') code = 'refresh_unavailable';
   }
   const label = oauthError ?? `HTTP ${status}`;
-  const message = `Code exchange failed (${status} ${label})${detail ? `: ${detail}` : ''}`;
+  const message = `${FAILED[op].label} failed (${status} ${label})${detail ? `: ${detail}` : ''}`;
   return new HawcxTokenError(code, message, {
     status,
     oauthError,

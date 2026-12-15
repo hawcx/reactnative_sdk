@@ -36,6 +36,8 @@ export type {
   HawcxCodeExchangeResult,
   HawcxExchangeCodeOptions,
   HawcxIdTokenClaims,
+  HawcxRefreshOptions,
+  HawcxRefreshResult,
   HawcxTokenClientOptions,
   HawcxTokenErrorCode,
 } from './token';

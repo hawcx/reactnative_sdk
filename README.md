@@ -369,9 +369,10 @@ How it works:
   start a new sign-in instead of retrying. After `unavailable`, retry once with the
   same code only if little time has passed; if that answers `invalid_grant`, start a
   new sign-in.
-- Optional settings: `tokenEndpoint` (default `{baseUrl}/oauth2/token`), `issuer`,
-  `timeoutMs` (default 10000), and per call `redirectUri` and `expectedNonce`. The
-  embedded V6 flow needs neither.
+- Optional settings: `tokenEndpoint` (default `{baseUrl}/oauth2/token`),
+  `revocationEndpoint` (default `{baseUrl}/oauth2/revoke`), `issuer`, `timeoutMs`
+  (default 10000), and per call `redirectUri` and `expectedNonce`. The embedded V6 flow
+  needs neither `redirectUri` nor `expectedNonce`.
 
 Setup: in the Hawcx console, use an OAuth client of the same project as `configId`,
 registered as a public client (no secret), and pass its client ID. The ID token's `aud`
@@ -383,6 +384,45 @@ verifier doesn't match: sign in again), `client_not_allowed` (unknown or malform
 client ID, or not a public client), `unavailable` (see `retryAfter`), `exchange_failed`, `id_token_invalid`,
 `invalid_response`, `network_error`, `timeout`, `invalid_input`. Messages never contain
 the code, the verifier or a token.
+
+### Refresh and revoke
+
+```tsx
+// Before the access token runs out (expiresIn), get a new one:
+const next = await tokens.refresh(refreshToken);
+// Hawcx rotates refresh tokens: store next.refreshToken and drop the old one.
+
+// On sign-out:
+await tokens.revoke(refreshToken);
+```
+
+- `refresh` sends `grant_type=refresh_token` and your `client_id` to `/oauth2/token`.
+  It returns `accessToken`, the rotated `refreshToken`, `tokenType`, `expiresIn` and
+  `scope`. The optional `scope` narrows the grant and must include `openid`.
+- Hawcx treats a second use of a spent refresh token as theft and revokes the whole
+  token family, which signs the user out. Overlapping `refresh` calls with the same token
+  share one request (with another `scope`, the later call fails with
+  `refresh_in_progress` and sends nothing). That only covers calls in progress at the
+  same time in this JavaScript runtime: read, refresh and store the token inside one
+  lock in your app, and never refresh the same token from an app extension or a
+  background task as well.
+- After `unavailable` the refresh token is normally still live: retry after
+  `retryAfter`. After `network_error`, `timeout` or `invalid_response` it may already
+  have been rotated; if a retry answers `refresh_token_invalid`, the user signs in again.
+- `revoke` posts the token to `/oauth2/revoke`. Hawcx revokes its whole chain and
+  answers the same whether or not the token was live. Retry after `unavailable`,
+  `network_error` or `timeout`.
+
+Hawcx issues a refresh token only when refresh tokens are turned on for your project and
+your OAuth client and the sign-in asked for the `offline_access` scope. Embedded
+(`startV6Flow`) sign-ins don't receive refresh tokens yet; until they do, `exchangeCode`
+returns no `refreshToken` and there is nothing to refresh or revoke.
+
+Refresh and revoke errors use the same `HawcxTokenError`, with these codes as well:
+`refresh_token_invalid` (spent, revoked or expired, the session ended, or refresh tokens
+are off for the project or client: sign in again), `invalid_scope`, `refresh_not_allowed`
+(the client may not use refresh tokens), `refresh_unavailable` (refresh tokens are off on
+the server), `refresh_in_progress`, `refresh_failed` and `revoke_failed`.
 
 Apps with a backend should keep sending the code to the backend, as above.
 
