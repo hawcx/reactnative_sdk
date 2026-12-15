@@ -670,8 +670,8 @@ This branch is not releasable from a clean checkout until these are done, in ord
 1. **Publish Android 6.2.0 first** (`api.hawcx:hawcx:6.2.0`). `android/build.gradle` already
    defaults to it, so any install fails until it is on the registry.
 2. **Vendor the iOS 6.2.0 xcframework built from the release tag** (not a dev build) into
-   `ios/Frameworks/HawcxFramework.xcframework` and commit it. The committed framework is a local
-   build of the native branch: the bridge compiles against it, but it is not the release build.
+   `ios/Frameworks/HawcxFramework.xcframework` and commit it. The committed framework is still
+   6.0.3, so the iOS bridge does not compile until then.
 3. **2.0.0** is set in `package.json` (the podspec reads it), the Android
    `HAWCX_REACT_NATIVE_ANDROID_VERSION` default, the README install snippet, the CHANGELOG
    heading and the example's `package.json`. The example depends on `2.0.0`, so `npm install`
@@ -688,7 +688,7 @@ This branch is not releasable from a clean checkout until these are done, in ord
      puts React Native apps under the server's 426 gate;
    - `[Unreleased]` also holds the unshipped magic-link work, so this is the first release with
      both.
-4. **Confirm prod `AUTH_SDK_MIN_VERSIONS_JSON`** holds no minimum above 6.2.0 for these
+4. **Confirm the production minimum SDK versions** hold no minimum above 6.2.0 for these
    platforms before publishing, and keep that note at the top of the release notes.
 
 ## Documentation

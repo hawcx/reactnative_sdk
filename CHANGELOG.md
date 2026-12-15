@@ -2,10 +2,10 @@
 
 ## [2.0.0] - Unreleased
 
-> **Release as 2.0.0, not 1.x** (`package.json` is at 2.0.0). Not releasable yet: see "Release checklist" in the README (publish Android 6.2.0 first, replace the vendored iOS xcframework, a local build of the native branch, with the 6.2.0 release-tag build, confirm prod `AUTH_SDK_MIN_VERSIONS_JSON`). The 426 gate note below must stay at the top of the release notes.
+> **Release as 2.0.0, not 1.x** (`package.json` is at 2.0.0). Not releasable yet: see "Release checklist" in the README (publish Android 6.2.0 first, vendor the iOS 6.2.0 release-tag xcframework, confirm the production minimum SDK versions). The 426 gate note below must stay at the top of the release notes.
 
 ### Breaking
-- Server 426 gate: the bridge now sends `X-Hawcx-SDK-Version`, so React Native apps fall under the server's `AUTH_SDK_MIN_VERSIONS_JSON` minimums. The prod value must not hold a minimum above the shipped native version (6.2.0).
+- Server 426 gate: the bridge now sends `X-Hawcx-SDK-Version`, so React Native apps fall under the server's minimum SDK versions. Production must not require a version above the shipped native version (6.2.0).
 - Native minimum is 6.2.0 on both platforms (iOS vendored `HawcxFramework.xcframework`, Android `api.hawcx:hawcx:6.2.0`).
 - Android `approveV6Qr` rejects with the server's code instead of `hawcx.sdk`.
 - iOS `approveV6Qr` rejections no longer carry `userInfo.shouldClearRecord` (a server answer never clears keys now).
@@ -37,7 +37,7 @@
 - Magic link: the `enter_code` prompt carries `pollInterval` on the magic-link code screen and the native SDKs poll in the background (`state.magicLinkPolling`), so a link confirmed on another device completes the flow.
 - Magic link: `initialize({ magicLinkLandingUrl })` and `completeMagicLinkRedirect(url)` (also on `HawcxV6Client` and `useHawcxV6Auth`) finish a same-device link from a Universal Link / App Link with typed outcomes `not_magic_link | resumed | handed_off | failed{code, message, retryable}`; `isHawcxMagicLinkUrl(url, landingUrl?)` routes incoming URLs.
 - Polling: the native SDKs follow the poll-route contract (advertised `pollPath`, 2s→5s→10s schedule, `Retry-After`, 429 keeps the flow, paused in the background). Prompts expose `pollPath`; `pausePolling()` / `resumePolling()` (also `v6PausePolling` / `v6ResumePolling`, `HawcxV6Client`, `useHawcxV6Auth`) give manual control. No JS poll loop.
-- Requires native SDKs 6.2.0 (iOS vendored `HawcxFramework.xcframework`, Android `api.hawcx:hawcx:6.2.0`). Do not merge or release this before both native 6.2.0 SDKs are published. Before release, the prod `AUTH_SDK_MIN_VERSIONS_JSON` must not hold a minimum above 6.2.0: the native 6.2 SDKs send `X-Hawcx-SDK-Version`, so a higher minimum answers 426 `sdk_outdated` to every request.
+- Requires native SDKs 6.2.0 (iOS vendored `HawcxFramework.xcframework`, Android `api.hawcx:hawcx:6.2.0`). Do not merge or release this before both native 6.2.0 SDKs are published. Before release, production must not require a minimum SDK version above 6.2.0: the native 6.2 SDKs send `X-Hawcx-SDK-Version`, so a higher minimum answers 426 `sdk_outdated` to every request.
 - Unknown step types are surfaced as `{type: 'unknown', rawType}` (status `unknown`) instead of being dropped.
 - Requester:
   - `locked` step and state.
