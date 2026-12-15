@@ -8,7 +8,9 @@ import {
 import type { HawcxProfileClientOptions } from '../profile';
 
 type Call = { url: string; init: RequestInit };
-type Reply = { status: number; body?: unknown; headers?: Record<string, string> } | Error;
+type Reply =
+  | { status: number; body?: unknown; headers?: Record<string, string>; url?: string }
+  | Error;
 
 const BASE = 'https://stage-api.hawcx.com';
 const TOKEN_URL = `${BASE}/oauth2/token`;
@@ -16,7 +18,7 @@ const ME_URL = `${BASE}/profile/v1/me`;
 
 const b64url = (s: string): string => {
   const b64 = btoa(unescape(encodeURIComponent(s)));
-  return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/[=]+$/, '');
 };
 
 const JWT_HEADER = b64url(JSON.stringify({ alg: 'ES256', typ: 'at+jwt' }));
@@ -81,6 +83,7 @@ function setup(replies: Reply[], extra: Partial<HawcxProfileClientOptions> = {})
     return {
       ok: reply.status >= 200 && reply.status < 300,
       status: reply.status,
+      url: reply.url ?? url,
       headers: { get: (k: string) => headers.get(k.toLowerCase()) ?? null },
       text: async () => text,
     };
@@ -491,6 +494,20 @@ describe('HawcxProfileClient', () => {
       fetch: hangingFetch,
     });
     await expect(client.getMyProfile(ACCESS)).rejects.toMatchObject({ code: 'timeout' });
+  });
+});
+
+describe('HawcxProfileClient redirects', () => {
+  it('refuses a profile answer that was redirected to another URL', async () => {
+    const { client } = setup([
+      exchangeOk(),
+      { ...(profileOk() as Exclude<Reply, Error>), url: 'https://evil.example.net/me' } as Reply,
+    ]);
+
+    await expect(client.getMyProfile(ACCESS)).rejects.toMatchObject({
+      code: 'invalid_response',
+      status: 200,
+    });
   });
 });
 

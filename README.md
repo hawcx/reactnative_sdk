@@ -324,11 +324,73 @@ For backend implementation details, see:
 - [Node.js backend quickstart](https://docs.hawcx.com/docs/v1/sdk-reference/backend/nodejs/quickstart)
 - [Python backend quickstart](https://docs.hawcx.com/docs/v1/sdk-reference/backend/python/quickstart)
 
+## Code Exchange in the App (apps without a backend)
+
+An app with no backend of its own can redeem the code itself as a public OAuth client:
+no client secret or key ships in the app. `HawcxTokenClient.exchangeCode` makes the same
+`/oauth2/token` call as the backend SDKs' `exchangeCode`:
+
+```tsx
+import { HawcxTokenClient, HawcxTokenError } from '@hawcx/react-native-sdk';
+
+const tokens = new HawcxTokenClient({
+  baseUrl: 'https://stage-api.hawcx.com', // same host as initialize()
+  configId: '<YOUR_CONFIG_ID>',           // same value as projectApiKey
+  clientId: '<YOUR_PUBLIC_CLIENT_ID>',
+});
+
+// When the V6 flow completes (v6.state.completed is a HawcxV6CompletedPayload):
+const { authCode, codeVerifier } = v6.state.completed;
+// codeVerifier is set unless you passed your own codeChallenge; then use your verifier.
+if (!codeVerifier) throw new Error('no PKCE verifier');
+const { claims, idToken, accessToken, expiresIn } = await tokens.exchangeCode(
+  authCode,
+  codeVerifier,
+);
+// claims.sub is the signed-in user. Keep the tokens in the Keychain / Keystore.
+```
+
+How it works:
+
+- It posts `grant_type=authorization_code`, the code, the PKCE verifier and your
+  `client_id` to `/oauth2/token`, with the `X-Config-Id` header. No secret, no client
+  assertion.
+- It returns `idToken`, its `claims`, and `accessToken`, `tokenType`, `expiresIn`,
+  `scope` and `refreshToken` when the answer has them. Pass `accessToken` to
+  `HawcxProfileClient` (below).
+- It checks that the ID token is for your app: `aud` names your `clientId`, `sub` is
+  present, `iss` matches the `issuer` option if you set it, and `nonce` matches
+  `expectedNonce` if you pass one. It does not check the signature: the token came
+  from the token endpoint over TLS (an answer redirected anywhere else is refused),
+  which OIDC Core 3.1.3.7 accepts instead. It does not compare `exp` with the phone's
+  clock: ID tokens are short-lived (a minute by default) and phone clocks drift. A
+  server that receives the ID token must verify it in full.
+- A code works once. On `network_error` or `timeout` the code may already be spent:
+  start a new sign-in instead of retrying. After `unavailable`, retry once with the
+  same code only if little time has passed; if that answers `invalid_grant`, start a
+  new sign-in.
+- Optional settings: `tokenEndpoint` (default `{baseUrl}/oauth2/token`), `issuer`,
+  `timeoutMs` (default 10000), and per call `redirectUri` and `expectedNonce`. The
+  embedded V6 flow needs neither.
+
+Setup: in the Hawcx console, use an OAuth client of the same project as `configId`,
+registered as a public client (no secret), and pass its client ID. The ID token's `aud`
+is that client ID. A client from another project can't redeem the code and gets
+`invalid_grant` on every sign-in.
+
+Errors are `HawcxTokenError` with a `code`: `invalid_grant` (code spent, expired or the
+verifier doesn't match: sign in again), `client_not_allowed` (unknown or malformed
+client ID, or not a public client), `unavailable` (see `retryAfter`), `exchange_failed`, `id_token_invalid`,
+`invalid_response`, `network_error`, `timeout`, `invalid_input`. Messages never contain
+the code, the verifier or a token.
+
+Apps with a backend should keep sending the code to the backend, as above.
+
 ## Profile API (apps without a backend)
 
 If your app redeems the authorization code itself as a public OAuth client (no client
-secret), `HawcxProfileClient` reads and edits the signed-in user's own Hawcx Profile.
-Pass it the user's OAuth access token:
+secret, for example with `HawcxTokenClient` above), `HawcxProfileClient` reads and edits
+the signed-in user's own Hawcx Profile. Pass it the user's OAuth access token:
 
 ```tsx
 import { HawcxProfileClient, HawcxProfileError } from '@hawcx/react-native-sdk';

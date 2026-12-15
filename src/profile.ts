@@ -13,6 +13,24 @@
  *
  * This module has no React Native imports; it only needs `fetch`.
  */
+import {
+  cleanText,
+  fetchOption,
+  formEncode,
+  isObject,
+  isPrintableToken,
+  jwtExpiry,
+  parseHttpsUrl,
+  parseJsonObject,
+  requestIdFrom,
+  requiredString,
+  retryAfterFrom,
+  sendWithDeadline,
+  strArray,
+  timeoutOption,
+} from './http';
+
+export { jwtExpiry };
 
 export const PROFILE_TOKEN_EXCHANGE_GRANT = 'urn:ietf:params:oauth:grant-type:token-exchange';
 export const PROFILE_SUBJECT_TOKEN_TYPE = 'urn:ietf:params:oauth:token-type:access_token';
@@ -22,10 +40,7 @@ export const PROFILE_SCOPE = 'profile:self';
 /** Exchange again this many seconds before the cached profile token expires. */
 const TOKEN_SKEW_S = 30;
 const DEFAULT_TIMEOUT_MS = 10000;
-/** setTimeout's limit; larger values fire at once. */
-const MAX_TIMEOUT_MS = 2147483647;
 const MAX_TOKEN_LENGTH = 16384;
-const MAX_DETAIL_LENGTH = 300;
 
 /** The signed-in user's profile, as `/profile/v1/me` returns it (snake_case, unknown fields kept). */
 export type HawcxProfile = {
@@ -178,29 +193,7 @@ export type HawcxProfileClientOptions = {
 
 type CachedToken = { subject: string; token: string; expiresAtS: number };
 
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  v !== null && typeof v === 'object' && !Array.isArray(v);
-
-/**
- * A trimmed, printable, capped string, or null. Any copy of a secret in
- * `secrets` is masked first, so a cut can't leave part of a token behind.
- */
-const cleanText = (v: unknown, secrets: string[] = []): string | null => {
-  if (typeof v !== 'string') return null;
-  let masked = v;
-  for (const secret of secrets) {
-    if (secret.length >= 8) masked = masked.split(secret).join('[redacted]');
-  }
-  // eslint-disable-next-line no-control-regex
-  const t = masked.replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
-  if (t === '') return null;
-  return t.length > MAX_DETAIL_LENGTH ? `${t.slice(0, MAX_DETAIL_LENGTH)}...` : t;
-};
-
-const strArray = (v: unknown): string[] | null =>
-  Array.isArray(v) && v.every((x) => typeof x === 'string') ? (v as string[]) : null;
-
-const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]', '10.0.2.2'];
+const invalidInput = (message: string) => new HawcxProfileError('invalid_input', message);
 
 /**
  * Parse a base URL without the `URL` class (React Native's is incomplete).
@@ -208,86 +201,8 @@ const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]', '10.0.2.2'];
  * Returns the URL without trailing slashes.
  */
 export function parseBaseUrl(raw: unknown, name: string): string {
-  if (typeof raw !== 'string' || raw.trim() === '') {
-    throw new HawcxProfileError('invalid_input', `${name} is required`);
-  }
-  const value = raw.trim();
-  // eslint-disable-next-line no-control-regex
-  if (/[\s\u0000-\u001f\u007f]/.test(value)) {
-    throw new HawcxProfileError('invalid_input', `${name} must not contain spaces`);
-  }
-  const m = /^([a-zA-Z][a-zA-Z0-9+.-]*):\/\/([^/?#]*)([^?#]*)$/.exec(value);
-  if (!m) {
-    throw new HawcxProfileError(
-      'invalid_input',
-      `${name} must be an absolute URL with no query or fragment`,
-    );
-  }
-  const scheme = m[1].toLowerCase();
-  const authority = m[2];
-  if (authority.includes('@')) {
-    throw new HawcxProfileError('invalid_input', `${name} must not contain credentials`);
-  }
-  if (authority === '' || /\s/.test(authority) || authority.includes('\\')) {
-    throw new HawcxProfileError('invalid_input', `${name} must have a valid host`);
-  }
-  const hostPort = /^(\[[0-9a-fA-F:.]+\]|[^:[\]]+)(?::(\d{1,5}))?$/.exec(authority);
-  const port = hostPort?.[2] === undefined ? null : Number(hostPort[2]);
-  if (!hostPort || (port !== null && (port < 1 || port > 65535))) {
-    throw new HawcxProfileError('invalid_input', `${name} must have a valid host and port`);
-  }
-  const host = hostPort[1].toLowerCase();
-  if (scheme !== 'https' && !(scheme === 'http' && LOOPBACK_HOSTS.includes(host))) {
-    throw new HawcxProfileError(
-      'invalid_input',
-      `${name} must use https (http only for localhost)`,
-    );
-  }
-  return `${scheme}://${authority}${m[3]}`.replace(/\/+$/, '');
+  return parseHttpsUrl(raw, name, invalidInput);
 }
-
-const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-
-/** Decode base64url to a string (UTF-8). No `atob`/`Buffer`, so it runs on any RN engine. */
-function base64UrlDecode(input: string): string | null {
-  const bytes: number[] = [];
-  let buffer = 0;
-  let bits = 0;
-  for (let i = 0; i < input.length; i++) {
-    const idx = B64.indexOf(input[i]);
-    if (idx < 0) return null;
-    buffer = (buffer << 6) | idx;
-    bits += 6;
-    if (bits >= 8) {
-      bits -= 8;
-      bytes.push((buffer >> bits) & 0xff);
-    }
-  }
-  try {
-    return decodeURIComponent(bytes.map((b) => `%${b.toString(16).padStart(2, '0')}`).join(''));
-  } catch {
-    return null;
-  }
-}
-
-/** The `exp` claim (epoch seconds) of a JWT, unverified; null if absent or unreadable. */
-export function jwtExpiry(token: string): number | null {
-  const parts = token.split('.');
-  if (parts.length !== 3) return null;
-  const json = base64UrlDecode(parts[1]);
-  if (json === null) return null;
-  try {
-    const claims: unknown = JSON.parse(json);
-    if (!isObject(claims)) return null;
-    const exp = claims.exp;
-    return typeof exp === 'number' && Number.isFinite(exp) ? Math.floor(exp) : null;
-  } catch {
-    return null;
-  }
-}
-
-const formEncode = (fields: [string, string][]): string =>
-  fields.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&');
 
 /** Form body of the public-client exchange. No client assertion. */
 export function buildProfileTokenExchangeBody(
@@ -309,15 +224,10 @@ const checkToken = (token: unknown): string => {
   if (typeof token !== 'string' || token.length === 0 || token.length > MAX_TOKEN_LENGTH) {
     throw new HawcxProfileError('invalid_input', 'accessToken must be a non-empty string');
   }
-  if (!/^[\x21-\x7e]+$/.test(token)) {
+  if (!isPrintableToken(token)) {
     throw new HawcxProfileError('invalid_input', 'accessToken contains invalid characters');
   }
   return token;
-};
-
-const retryAfterFrom = (headers: Headers): number | null => {
-  const ra = headers.get('Retry-After');
-  return ra !== null && /^\d{1,9}$/.test(ra.trim()) ? Number(ra.trim()) : null;
 };
 
 /**
@@ -356,27 +266,15 @@ export class HawcxProfileClient {
     );
     const profileBase = parseBaseUrl(options.profileBaseUrl ?? `${base}/profile`, 'profileBaseUrl');
     this.meUrl = `${profileBase}/v1/me`;
-    const id = typeof options.clientId === 'string' ? options.clientId.trim() : '';
-    if (id === '') throw new HawcxProfileError('invalid_input', 'clientId is required');
-    const config = typeof options.configId === 'string' ? options.configId.trim() : '';
-    if (config === '') throw new HawcxProfileError('invalid_input', 'configId is required');
-    this.clientId = id;
-    this.configId = config;
+    this.clientId = requiredString(options.clientId, 'clientId', invalidInput);
+    this.configId = requiredString(options.configId, 'configId', invalidInput);
     const audience = options.audience === undefined ? PROFILE_AUDIENCE : options.audience;
-    if (typeof audience !== 'string' || !/^[\x21-\x7e]+$/.test(audience)) {
+    if (typeof audience !== 'string' || !isPrintableToken(audience)) {
       throw new HawcxProfileError('invalid_input', 'audience must be a non-empty string');
     }
     this.audience = audience;
-    const t = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-    if (typeof t !== 'number' || !Number.isFinite(t) || t <= 0 || t > MAX_TIMEOUT_MS) {
-      throw new HawcxProfileError('invalid_input', 'timeoutMs must be between 1 and 2147483647');
-    }
-    this.timeoutMs = t;
-    const f = options.fetch ?? (typeof fetch === 'function' ? fetch : undefined);
-    if (typeof f !== 'function') {
-      throw new HawcxProfileError('invalid_input', 'fetch is not available');
-    }
-    this.fetchImpl = f;
+    this.timeoutMs = timeoutOption(options.timeoutMs, DEFAULT_TIMEOUT_MS, invalidInput);
+    this.fetchImpl = fetchOption(options.fetch, invalidInput);
     this.now = options.now ?? Date.now;
   }
 
@@ -490,7 +388,7 @@ export class HawcxProfileClient {
       throw exchangeError(res.status, res.headers, data, [subject]);
     }
     const token = data?.access_token;
-    if (typeof token !== 'string' || token === '' || !/^[\x21-\x7e]+$/.test(token)) {
+    if (typeof token !== 'string' || token === '' || !isPrintableToken(token)) {
       throw new HawcxProfileError('invalid_response', 'Token exchange returned no access_token', {
         status: res.status,
       });
@@ -548,50 +446,15 @@ export class HawcxProfileClient {
     return data as HawcxProfile;
   }
 
-  /**
-   * One request, response and body, under a single deadline. The deadline
-   * holds even when an injected fetch ignores the abort signal.
-   */
-  private async send(url: string, init: RequestInit): Promise<{ res: Response; text: string }> {
-    const controller = typeof AbortController === 'function' ? new AbortController() : null;
-    // Called unbound: a browser's fetch throws "Illegal invocation" with `this` set.
-    const fetchFn = this.fetchImpl;
-    const run = async () => {
-      let res: Response;
-      try {
-        res = await fetchFn(url, {
-          ...init,
-          signal: controller?.signal,
-          credentials: 'omit',
-          // Honoured on web; React Native's fetch follows redirects regardless.
-          redirect: 'manual',
-        } as RequestInit);
-      } catch {
-        throw new HawcxProfileError('network_error', 'Request failed before a response arrived');
-      }
-      try {
-        return { res, text: await res.text() };
-      } catch {
-        throw new HawcxProfileError('invalid_response', 'Response body could not be read', {
-          status: res.status,
-        });
-      }
-    };
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const deadline = new Promise<never>((_resolve, reject) => {
-      timer = setTimeout(() => {
-        reject(new HawcxProfileError('timeout', `Request timed out after ${this.timeoutMs} ms`));
-        controller?.abort();
-      }, this.timeoutMs);
-    });
-    const request = run();
-    // The loser of the race must not surface as an unhandled rejection.
-    void request.catch(() => undefined);
-    try {
-      return await Promise.race([request, deadline]);
-    } finally {
-      clearTimeout(timer);
-    }
+  /** One request under a single deadline (see sendWithDeadline). */
+  private send(url: string, init: RequestInit): Promise<{ res: Response; text: string }> {
+    return sendWithDeadline(
+      this.fetchImpl,
+      url,
+      init,
+      this.timeoutMs,
+      (code, message, status) => new HawcxProfileError(code, message, { status }),
+    );
   }
 }
 
@@ -620,19 +483,6 @@ function checkPatch(patch: unknown): HawcxProfilePatch {
     throw new HawcxProfileError('invalid_input', 'patch has no fields to change');
   }
   return out as HawcxProfilePatch;
-}
-
-function parseJsonObject(text: string): Record<string, unknown> | null {
-  try {
-    const v: unknown = JSON.parse(text);
-    return isObject(v) ? v : null;
-  } catch {
-    return null;
-  }
-}
-
-function requestIdFrom(headers: Headers, body: Record<string, unknown> | null): string | null {
-  return cleanText(headers.get('X-Request-Id')) ?? cleanText(body?.request_id);
 }
 
 function exchangeError(

@@ -31,6 +31,14 @@ export type {
   HawcxProfileErrorCode,
   HawcxProfilePatch,
 } from './profile';
+export { HawcxTokenClient, HawcxTokenError } from './token';
+export type {
+  HawcxCodeExchangeResult,
+  HawcxExchangeCodeOptions,
+  HawcxIdTokenClaims,
+  HawcxTokenClientOptions,
+  HawcxTokenErrorCode,
+} from './token';
 
 export type {
   HawcxV6AwaitApprovalPrompt,
