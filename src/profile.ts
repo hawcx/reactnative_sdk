@@ -5,7 +5,8 @@
  * The app passes the user's OAuth access token. The helper exchanges it at the
  * token endpoint for a short-lived `profile:self` token (RFC 8693, audience
  * `hx-profile`, no client assertion), caches that token in memory, and calls
- * `/profile/v1/me` with it plus the `X-Config-Id` header the API gateway needs.
+ * `/profile/v1/me` (profile, consents, audit trail) with it plus the
+ * `X-Config-Id` header the API gateway needs.
  *
  * Server requirements: the OP must support the public-client token exchange,
  * and the OAuth client must have "public token exchange" turned on. Without
@@ -95,6 +96,64 @@ const PATCH_FIELDS: readonly (keyof HawcxProfilePatch)[] = [
   'timezone',
 ];
 
+/** One consent record, as the service returns it (snake_case, unknown fields kept). */
+export type HawcxConsent = {
+  consent_id: string;
+  purpose: string;
+  /** `granted` or `withdrawn`. */
+  status: string;
+  lawful_basis?: string | null;
+  notice_version?: string | null;
+  source?: string | null;
+  created_at: string;
+  [key: string]: unknown;
+};
+
+/** A consent to record. Every call sends the full state: an omitted field is stored as empty. */
+export type HawcxConsentInput = {
+  status: 'granted' | 'withdrawn';
+  lawful_basis?: string;
+  notice_version?: string;
+  /** Where the user answered, for example `ios-settings`. */
+  source?: string;
+};
+
+export type HawcxConsentsPage = {
+  /** The latest consent for each purpose. On every page, whatever the cursor. */
+  current: Record<string, HawcxConsent>;
+  /** One page of every consent recorded, oldest first. */
+  history: HawcxConsent[];
+  /** Pass back as `cursor` for the next page of `history`; `null` on the last page. */
+  nextCursor: string | null;
+};
+
+/** One entry of the user's audit trail, as the service returns it (snake_case, unknown fields kept). */
+export type HawcxAuditEvent = {
+  event_id: string;
+  actor: string;
+  action: string;
+  resource: string;
+  before_hash?: string | null;
+  after_hash?: string | null;
+  detail?: unknown;
+  created_at: string;
+  [key: string]: unknown;
+};
+
+export type HawcxAuditPage = {
+  /** Newest first. */
+  items: HawcxAuditEvent[];
+  /** Pass back as `cursor` for the next page; `null` on the last page. */
+  nextCursor: string | null;
+};
+
+export type HawcxPageOptions = {
+  /** `nextCursor` of the previous page; `null` or omitted starts at the first page. */
+  cursor?: string | null;
+  /** 1 to 200 (default 50, set by the service). */
+  limit?: number;
+};
+
 export type HawcxProfileErrorCode =
   /** A bad argument; nothing was sent. */
   | 'invalid_input'
@@ -113,7 +172,7 @@ export type HawcxProfileErrorCode =
   | 'forbidden'
   /** 404: no profile for this user. */
   | 'not_found'
-  /** 422: the patch was rejected; see `fields`. */
+  /** 422: the patch was rejected (see `fields`), or the tenant has no such consent purpose. */
   | 'validation_failed'
   /** 429 or 503; see `retryAfter`. */
   | 'unavailable'
@@ -191,6 +250,7 @@ export type HawcxProfileClientOptions = {
   now?: () => number;
 };
 
+type Method = 'GET' | 'PATCH' | 'PUT';
 type CachedToken = { subject: string; token: string; expiresAtS: number };
 
 const invalidInput = (message: string) => new HawcxProfileError('invalid_input', message);
@@ -231,7 +291,8 @@ const checkToken = (token: unknown): string => {
 };
 
 /**
- * Read and edit the signed-in user's own Hawcx profile from the app.
+ * Read and edit the signed-in user's own Hawcx profile and consents, and read
+ * their audit trail, from the app.
  *
  * ```ts
  * const profiles = new HawcxProfileClient({ baseUrl, configId, clientId });
@@ -280,25 +341,41 @@ export class HawcxProfileClient {
 
   /** The user's profile. */
   getMyProfile(accessToken: string): Promise<HawcxProfile> {
-    return this.withProfileToken(accessToken, (token) =>
-      this.profileRequest('GET', token, undefined, accessToken),
-    );
+    return this.call(accessToken, 'GET', '', undefined, toProfile);
   }
 
   /**
    * Change the user's own profile and return it as saved. Send only the
    * fields that changed; `null` clears one.
    */
-  updateMyProfile(accessToken: string, patch: HawcxProfilePatch): Promise<HawcxProfile> {
-    let body: string;
-    try {
-      body = JSON.stringify(checkPatch(patch));
-    } catch (error) {
-      return Promise.reject(error);
-    }
-    return this.withProfileToken(accessToken, (token) =>
-      this.profileRequest('PATCH', token, body, accessToken),
-    );
+  async updateMyProfile(accessToken: string, patch: HawcxProfilePatch): Promise<HawcxProfile> {
+    const body = JSON.stringify(checkPatch(patch));
+    return this.call(accessToken, 'PATCH', '', body, toProfile);
+  }
+
+  /** The user's current consents, and one page of every consent recorded. */
+  async getMyConsents(accessToken: string, page?: HawcxPageOptions): Promise<HawcxConsentsPage> {
+    return this.call(accessToken, 'GET', `/consents${pageQuery(page)}`, undefined, toConsents);
+  }
+
+  /**
+   * Grant or withdraw one consent and return it as saved. `purpose` must be one
+   * the tenant has configured (otherwise `validation_failed`). Safe to repeat
+   * after a timeout: the same state twice is recorded once.
+   */
+  async setMyConsent(
+    accessToken: string,
+    purpose: string,
+    consent: HawcxConsentInput,
+  ): Promise<HawcxConsent> {
+    const path = `/consents/${purposeSegment(purpose)}`;
+    const body = JSON.stringify(checkConsent(consent));
+    return this.call(accessToken, 'PUT', path, body, toConsent);
+  }
+
+  /** One page of the user's own audit trail. */
+  async getMyAudit(accessToken: string, page?: HawcxPageOptions): Promise<HawcxAuditPage> {
+    return this.call(accessToken, 'GET', `/audit${pageQuery(page)}`, undefined, toAudit);
   }
 
   /** Forget the cached profile token. Call on sign-out or user switch. */
@@ -308,10 +385,23 @@ export class HawcxProfileClient {
     this.generation += 1;
   }
 
-  private async withProfileToken(
+  /** One `/v1/me` request; `read` turns the JSON answer into the result, or null if it isn't one. */
+  private call<T>(
     accessToken: string,
-    call: (profileToken: string) => Promise<HawcxProfile>,
-  ): Promise<HawcxProfile> {
+    method: Method,
+    path: string,
+    body: string | undefined,
+    read: (data: Record<string, unknown>) => T | null,
+  ): Promise<T> {
+    return this.withProfileToken(accessToken, (token) =>
+      this.profileRequest(method, path, token, body, accessToken, read),
+    );
+  }
+
+  private async withProfileToken<T>(
+    accessToken: string,
+    call: (profileToken: string) => Promise<T>,
+  ): Promise<T> {
     const subject = checkToken(accessToken);
     const generation = this.generation;
     const reused = this.usable(subject);
@@ -321,7 +411,7 @@ export class HawcxProfileClient {
     } catch (error) {
       // A cached token the service no longer accepts (for example after a
       // signing-key rotation): exchange once more and retry once. A 401 means
-      // the request did not run, so a PATCH is safe to repeat. Not after
+      // the request did not run, so a PATCH or PUT is safe to repeat. Not after
       // clearCache(): the user signed out while this call was in flight.
       const retry =
         reused !== null &&
@@ -335,10 +425,10 @@ export class HawcxProfileClient {
   }
 
   /** Run `call`; forget the token if the service refused it. */
-  private async callAndDropOnRefusal(
+  private async callAndDropOnRefusal<T>(
     token: CachedToken,
-    call: (profileToken: string) => Promise<HawcxProfile>,
-  ): Promise<HawcxProfile> {
+    call: (profileToken: string) => Promise<T>,
+  ): Promise<T> {
     try {
       return await call(token.token);
     } catch (error) {
@@ -419,31 +509,34 @@ export class HawcxProfileClient {
     return entry;
   }
 
-  private async profileRequest(
-    method: 'GET' | 'PATCH',
+  private async profileRequest<T>(
+    method: Method,
+    path: string,
     profileToken: string,
     body: string | undefined,
     subject: string,
-  ): Promise<HawcxProfile> {
+    read: (data: Record<string, unknown>) => T | null,
+  ): Promise<T> {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${profileToken}`,
       Accept: 'application/json',
       'X-Config-Id': this.configId,
     };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
-    const { res, text } = await this.send(this.meUrl, { method, headers, body });
+    const { res, text } = await this.send(`${this.meUrl}${path}`, { method, headers, body });
     const data = parseJsonObject(text);
     if (!res.ok) {
       throw profileError(res.status, res.headers, data, [profileToken, subject]);
     }
-    if (!data || typeof data.user_id !== 'string') {
+    const result = data ? read(data) : null;
+    if (result === null) {
       throw new HawcxProfileError(
         'invalid_response',
         'Profile service returned an unexpected body',
         { status: res.status, requestId: requestIdFrom(res.headers, null) },
       );
     }
-    return data as HawcxProfile;
+    return result;
   }
 
   /** One request under a single deadline (see sendWithDeadline). */
@@ -456,6 +549,102 @@ export class HawcxProfileClient {
       (code, message, status) => new HawcxProfileError(code, message, { status }),
     );
   }
+}
+
+const toProfile = (d: Record<string, unknown>): HawcxProfile | null =>
+  typeof d.user_id === 'string' ? (d as HawcxProfile) : null;
+
+const toConsent = (d: Record<string, unknown>): HawcxConsent | null =>
+  typeof d.purpose === 'string' && typeof d.status === 'string' ? (d as HawcxConsent) : null;
+
+/** The page's `next_cursor`; `undefined` when it is neither a string nor absent/null. */
+function nextCursorOf(d: Record<string, unknown>): string | null | undefined {
+  const next = d.next_cursor ?? null;
+  if (next === null || next === '') return null;
+  return typeof next === 'string' ? next : undefined;
+}
+
+function toConsents(d: Record<string, unknown>): HawcxConsentsPage | null {
+  const nextCursor = nextCursorOf(d);
+  if (!isObject(d.current) || !Array.isArray(d.history) || nextCursor === undefined) return null;
+  return {
+    current: d.current as Record<string, HawcxConsent>,
+    history: d.history as HawcxConsent[],
+    nextCursor,
+  };
+}
+
+function toAudit(d: Record<string, unknown>): HawcxAuditPage | null {
+  const nextCursor = nextCursorOf(d);
+  if (!Array.isArray(d.items) || nextCursor === undefined) return null;
+  return { items: d.items as HawcxAuditEvent[], nextCursor };
+}
+
+/** encodeURIComponent, refusing text it can't encode (half of a surrogate pair). */
+function encodePart(value: string, name: string): string {
+  try {
+    return encodeURIComponent(value);
+  } catch {
+    throw invalidInput(`${name} contains invalid characters`);
+  }
+}
+
+/** `?limit=..&cursor=..`, or an empty string. */
+function pageQuery(page: unknown): string {
+  if (page === undefined) return '';
+  if (!isObject(page)) throw invalidInput('page must be an object');
+  const { limit, cursor } = page;
+  const parts: string[] = [];
+  if (limit !== undefined) {
+    if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1 || limit > 200) {
+      throw invalidInput('limit must be a whole number from 1 to 200');
+    }
+    parts.push(`limit=${limit}`);
+  }
+  if (cursor !== undefined && cursor !== null) {
+    if (typeof cursor !== 'string' || cursor === '') {
+      throw invalidInput('cursor must be a non-empty string');
+    }
+    parts.push(`cursor=${encodePart(cursor, 'cursor')}`);
+  }
+  return parts.length ? `?${parts.join('&')}` : '';
+}
+
+/**
+ * A consent purpose as one path segment. A slash is refused rather than
+ * encoded: a proxy may decode `%2F` back into a separator.
+ */
+function purposeSegment(purpose: unknown): string {
+  if (
+    typeof purpose !== 'string' ||
+    purpose === '' ||
+    purpose === '.' ||
+    purpose === '..' ||
+    // eslint-disable-next-line no-control-regex
+    /[/\\\u0000-\u001f\u007f]/.test(purpose)
+  ) {
+    throw invalidInput('purpose must be a non-empty string without slashes or control characters');
+  }
+  return encodePart(purpose, 'purpose');
+}
+
+const CONSENT_TEXT_FIELDS = ['lawful_basis', 'notice_version', 'source'];
+
+function checkConsent(consent: unknown): Record<string, string> {
+  if (!isObject(consent)) throw invalidInput('consent must be an object');
+  const { status } = consent;
+  if (status !== 'granted' && status !== 'withdrawn') {
+    throw invalidInput("status must be 'granted' or 'withdrawn'");
+  }
+  const out: Record<string, string> = { status };
+  for (const key of Object.keys(consent)) {
+    const v = consent[key];
+    if (key === 'status' || v === undefined) continue;
+    if (!CONSENT_TEXT_FIELDS.includes(key)) throw invalidInput(`${key} is not a consent field`);
+    if (typeof v !== 'string') throw invalidInput(`${key} has the wrong type`);
+    out[key] = v;
+  }
+  return out;
 }
 
 function checkPatch(patch: unknown): HawcxProfilePatch {

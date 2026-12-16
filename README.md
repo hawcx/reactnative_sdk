@@ -430,7 +430,8 @@ Apps with a backend should keep sending the code to the backend, as above.
 
 If your app redeems the authorization code itself as a public OAuth client (no client
 secret, for example with `HawcxTokenClient` above), `HawcxProfileClient` reads and edits
-the signed-in user's own Hawcx Profile. Pass it the user's OAuth access token:
+the signed-in user's own Hawcx Profile and consents, and reads their audit trail. Pass it
+the user's OAuth access token:
 
 ```tsx
 import { HawcxProfileClient, HawcxProfileError } from '@hawcx/react-native-sdk';
@@ -443,6 +444,14 @@ const profiles = new HawcxProfileClient({
 
 const me = await profiles.getMyProfile(accessToken);
 const saved = await profiles.updateMyProfile(accessToken, { given_name: 'Ada' });
+
+const { current } = await profiles.getMyConsents(accessToken);
+await profiles.setMyConsent(accessToken, 'marketing:offers', {
+  status: 'granted', // or 'withdrawn'
+  source: 'app-settings',
+});
+
+const { items, nextCursor } = await profiles.getMyAudit(accessToken, { limit: 20 });
 
 // On sign-out or user switch:
 profiles.clearCache();
@@ -458,6 +467,13 @@ How it works:
 - `updateMyProfile` sends only the fields you pass. Writable: `given_name`,
   `family_name`, `display_name`, `date_of_birth`, `gender`, `address`, `locale`,
   `timezone`; `null` clears a field. Email and phone are read-only.
+- `getMyConsents` returns `current` (the latest consent for each purpose) and one page of
+  `history`, oldest first. `getMyAudit` returns one page of `items`, newest first. Both take
+  `{ limit, cursor }` (`limit` 1 to 200, default 50). Pass `nextCursor` back as `cursor` for
+  the next page; it is `null` on the last one.
+- `setMyConsent` takes `status` and optionally `lawful_basis`, `notice_version` and `source`.
+  The purpose must be one your tenant has configured, otherwise it fails with
+  `validation_failed`. Repeating the same call after a timeout records the consent once.
 - If the service refuses a cached profile token, it exchanges once more and retries once.
 - Optional settings: `tokenEndpoint` and `profileBaseUrl` (defaults derived from `baseUrl`),
   `audience` (default `hx-profile`, must match the tenant's profile API audience) and

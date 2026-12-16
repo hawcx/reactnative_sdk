@@ -727,3 +727,265 @@ describe('HawcxProfileClient edge cases', () => {
     expect(parseBaseUrl('https://h.example:443', 'baseUrl')).toBe('https://h.example:443');
   });
 });
+
+const CONSENT = {
+  consent_id: 'c1',
+  purpose: 'marketing:offers',
+  status: 'granted',
+  lawful_basis: 'consent',
+  notice_version: '2026-01',
+  source: 'app',
+  created_at: '2026-01-01T00:00:00Z',
+};
+const CONSENTS = {
+  current: { 'marketing:offers': CONSENT },
+  history: [CONSENT],
+  next_cursor: 'abc+/=',
+};
+const AUDIT_EVENT = {
+  event_id: 'e1',
+  actor: 'u1',
+  action: 'consent_change',
+  resource: '/v1/users/u1/consents',
+  before_hash: null,
+  after_hash: 'h',
+  detail: { purpose: 'marketing:offers' },
+  created_at: '2026-01-01T00:00:00Z',
+};
+const ok = (body: unknown): Reply => ({ status: 200, body });
+
+describe('HawcxProfileClient consents', () => {
+  it('reads the current consents and one page of history', async () => {
+    const { client, calls } = setup([exchangeOk(), ok(CONSENTS)]);
+
+    await expect(client.getMyConsents(ACCESS)).resolves.toEqual({
+      current: CONSENTS.current,
+      history: CONSENTS.history,
+      nextCursor: 'abc+/=',
+    });
+    expect(calls[1].url).toBe(`${ME_URL}/consents`);
+    expect(calls[1].init.method).toBe('GET');
+    expect(calls[1].init.body).toBeUndefined();
+    expect(calls[1].init.headers).toMatchObject({
+      Authorization: `Bearer ${PROFILE_TOKEN}`,
+      'X-Config-Id': 'cfg-123',
+    });
+  });
+
+  it('asks for the next page with an encoded cursor, and ends with null', async () => {
+    const { client, calls } = setup([
+      exchangeOk(),
+      ok({ current: {}, history: [], next_cursor: null }),
+      ok({ current: {}, history: [] }),
+    ]);
+
+    const page = await client.getMyConsents(ACCESS, { limit: 200, cursor: 'abc+/=' });
+    expect(page.nextCursor).toBeNull();
+    expect(calls[1].url).toBe(`${ME_URL}/consents?limit=200&cursor=abc%2B%2F%3D`);
+    // A page's nextCursor can be passed straight back, null included.
+    const first = await client.getMyConsents(ACCESS, { cursor: page.nextCursor });
+    expect(first.nextCursor).toBeNull();
+    expect(calls[2].url).toBe(`${ME_URL}/consents`);
+  });
+
+  it('grants a consent: PUT to the encoded purpose with only the given fields', async () => {
+    const { client, calls } = setup([exchangeOk(), ok(CONSENT)]);
+
+    const saved = await client.setMyConsent(ACCESS, 'marketing:offers', {
+      status: 'granted',
+      source: 'app',
+      notice_version: undefined,
+    });
+    expect(saved).toEqual(CONSENT);
+    expect(calls[1].url).toBe(`${ME_URL}/consents/marketing%3Aoffers`);
+    expect(calls[1].init.method).toBe('PUT');
+    expect(calls[1].init.headers).toMatchObject({ 'Content-Type': 'application/json' });
+    expect(JSON.parse(String(calls[1].init.body))).toEqual({ status: 'granted', source: 'app' });
+  });
+
+  it('refuses a bad purpose, consent or page without a request', async () => {
+    const { client, calls } = setup([]);
+    const invalid = { code: 'invalid_input', status: 0 };
+    const purposes = ['', '.', '..', 'a/b', 'a\\b', 'a\nb', 'a\u0000', '\ud800', null, 7, ['a']];
+    for (const purpose of purposes) {
+      await expect(
+        client.setMyConsent(ACCESS, purpose as string, { status: 'granted' }),
+      ).rejects.toMatchObject(invalid);
+    }
+    const inputs = [
+      undefined,
+      null,
+      [],
+      {},
+      { status: 'yes' },
+      { status: ['granted'] },
+      { status: 'granted', source: 1 },
+      { status: 'granted', source: null },
+      { status: 'granted', user_id: 'someone-else' },
+      JSON.parse('{"status":"granted","__proto__":{"a":1}}'),
+    ];
+    for (const input of inputs) {
+      await expect(client.setMyConsent(ACCESS, 'news', input as never)).rejects.toMatchObject(
+        invalid,
+      );
+    }
+    const pages = [
+      7,
+      [],
+      { limit: 0 },
+      { limit: 201 },
+      { limit: 1.5 },
+      { limit: '5' },
+      { limit: NaN },
+      { cursor: '' },
+      { cursor: 5 },
+      { cursor: '\ud800' },
+    ];
+    for (const page of pages) {
+      await expect(client.getMyConsents(ACCESS, page as never)).rejects.toMatchObject(invalid);
+      await expect(client.getMyAudit(ACCESS, page as never)).rejects.toMatchObject(invalid);
+    }
+    expect(calls).toHaveLength(0);
+  });
+
+  it('exchanges again and repeats the PUT once when a cached token gets a 401', async () => {
+    const second = jwt({ sub: 'u1', exp: NOW_S + 300, n: 2 });
+    const { client, calls, exchanges } = setup([
+      exchangeOk(),
+      ok(CONSENTS),
+      { status: 401, body: { title: 'Unauthorized' } },
+      exchangeOk(second),
+      ok(CONSENT),
+    ]);
+
+    await client.getMyConsents(ACCESS);
+    await client.setMyConsent(ACCESS, 'news', { status: 'withdrawn' });
+    expect(exchanges()).toBe(2);
+    expect(calls[4].init.body).toBe(calls[2].init.body);
+    expect(calls[4].init.headers).toMatchObject({ Authorization: `Bearer ${second}` });
+  });
+
+  it('reports a purpose the tenant has not configured as validation_failed', async () => {
+    const { client } = setup([exchangeOk(), { status: 422, body: { title: 'Unknown purpose' } }]);
+
+    await expect(client.setMyConsent(ACCESS, 'nope', { status: 'granted' })).rejects.toMatchObject({
+      code: 'validation_failed',
+      status: 422,
+    });
+  });
+});
+
+describe('HawcxProfileClient audit', () => {
+  it('reads one page of the own audit trail', async () => {
+    const { client, calls } = setup([
+      exchangeOk(),
+      ok({ items: [AUDIT_EVENT], next_cursor: 'n2' }),
+    ]);
+
+    await expect(client.getMyAudit(ACCESS, { limit: 1 })).resolves.toEqual({
+      items: [AUDIT_EVENT],
+      nextCursor: 'n2',
+    });
+    expect(calls[1].url).toBe(`${ME_URL}/audit?limit=1`);
+    expect(calls[1].init.method).toBe('GET');
+  });
+
+  it('shares one exchange with the other profile calls', async () => {
+    const { client, exchanges } = setup([
+      exchangeOk(),
+      profileOk(),
+      ok(CONSENTS),
+      ok({ items: [], next_cursor: null }),
+    ]);
+
+    await client.getMyProfile(ACCESS);
+    await client.getMyConsents(ACCESS);
+    await client.getMyAudit(ACCESS);
+    expect(exchanges()).toBe(1);
+  });
+});
+
+describe('HawcxProfileClient consent and audit answers', () => {
+  it('rejects a 2xx that does not have the expected shape', async () => {
+    const consentsBodies = [
+      'not json',
+      [],
+      {},
+      { current: [], history: [] },
+      { current: {}, history: {} },
+      { current: {}, history: [], next_cursor: 5 },
+    ];
+    const invalid = { code: 'invalid_response', status: 200 };
+    for (const body of consentsBodies) {
+      const { client } = setup([exchangeOk(), ok(body)]);
+      await expect(client.getMyConsents(ACCESS)).rejects.toMatchObject(invalid);
+    }
+    for (const body of [{}, { items: {} }, { items: [], next_cursor: {} }]) {
+      const { client } = setup([exchangeOk(), ok(body)]);
+      await expect(client.getMyAudit(ACCESS)).rejects.toMatchObject(invalid);
+    }
+    for (const body of [{}, { consent_id: 'c1' }, { purpose: 'news', status: 1 }]) {
+      const { client } = setup([exchangeOk(), ok(body)]);
+      await expect(
+        client.setMyConsent(ACCESS, 'news', { status: 'granted' }),
+      ).rejects.toMatchObject(invalid);
+    }
+  });
+});
+
+describe('the redirect check and how native code spells a URL', () => {
+  // React Native reports the URL the native stack used, which may be written
+  // differently from the one requested.
+  const answer = (url: string, base: string) =>
+    setup(
+      [
+        { ...(exchangeOk() as Exclude<Reply, Error>), url: `${base}/oauth2/token` },
+        {
+          ...(profileOk() as Exclude<Reply, Error>),
+          url,
+        } as Reply,
+      ],
+      { baseUrl: base },
+    ).client.getMyProfile(ACCESS);
+
+  it('accepts the same URL with another percent-encoding', async () => {
+    const { client } = setup([
+      exchangeOk(),
+      { ...(ok(CONSENT) as Exclude<Reply, Error>), url: `${ME_URL}/consents/marketing:offers` },
+    ]);
+    await expect(
+      client.setMyConsent(ACCESS, 'marketing:offers', { status: 'granted' }),
+    ).resolves.toEqual(CONSENT);
+  });
+
+  it('still refuses another host, port, scheme or path', async () => {
+    const bad = [
+      'https://evil.example.net/profile/v1/me',
+      `${BASE}:8443/profile/v1/me`,
+      'http://stage-api.hawcx.com/profile/v1/me',
+      `${BASE}/profile/v1/other`,
+      'https://stage-api.hawcx.com@evil.example.net/profile/v1/me',
+    ];
+    for (const url of bad) {
+      await expect(answer(url, BASE)).rejects.toMatchObject({ code: 'invalid_response' });
+    }
+  });
+
+  it('writes base URLs the way the native stack reports them, or refuses them', () => {
+    expect(parseBaseUrl('https://h.example:0443/t', 'baseUrl')).toBe('https://h.example:443/t');
+    expect(parseBaseUrl('https://H.Example/T', 'baseUrl')).toBe('https://h.example/T');
+    const bad = [
+      'https://bücher.example',
+      'https://h.example/café',
+      'https://h.example/a|b',
+      'https://h.example/{t}',
+      'https://h.example/a%2',
+      'https://h.example/../t',
+      'https://h.example/a/./b',
+      'https://[2001:0db8:0:0:0:0:0:1]',
+    ];
+    for (const url of bad) {
+      expect(() => parseBaseUrl(url, 'baseUrl')).toThrow(HawcxProfileError);
+    }
+  });
+});

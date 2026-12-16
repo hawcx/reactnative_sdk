@@ -42,10 +42,17 @@ export function cleanText(v: unknown, secrets: string[] = []): string | null {
 export const strArray = (v: unknown): string[] | null =>
   Array.isArray(v) && v.every((x) => typeof x === 'string') ? (v as string[]) : null;
 
+/** A path as RFC 3986 writes it: unreserved, sub-delims, `:`, `@`, `/` and `%XX`. */
+const URL_PATH = /^(?:[A-Za-z0-9\-._~!$&'()*+,;=:@/]|%[0-9A-Fa-f]{2})*$/;
+const DOT_SEGMENT = /\/(?:\.|%2e){1,2}(?=\/|$)/i;
+
 /**
  * Parse a base URL without the `URL` class (React Native's is incomplete).
  * https only, or http on a loopback/emulator host; no userinfo, query or fragment.
- * Returns the URL without trailing slashes.
+ * Returns the URL without trailing slashes, spelled as the native stack reports
+ * it (see wasRedirected): lower-case host, plain port number. Spellings the
+ * native stack would rewrite (a non-ASCII host, `..`, an unescaped `|`, an IPv6
+ * literal other than `[::1]`) are refused.
  */
 export function parseHttpsUrl(raw: unknown, name: string, invalid: InvalidInput): string {
   if (typeof raw !== 'string' || raw.trim() === '') {
@@ -68,7 +75,7 @@ export function parseHttpsUrl(raw: unknown, name: string, invalid: InvalidInput)
   if (authority === '' || /\s/.test(authority) || authority.includes('\\')) {
     throw invalid(`${name} must have a valid host`);
   }
-  const hostPort = /^(\[[0-9a-fA-F:.]+\]|[^:[\]]+)(?::(\d{1,5}))?$/.exec(authority);
+  const hostPort = /^(\[::1\]|[A-Za-z0-9._-]+)(?::(\d{1,5}))?$/.exec(authority);
   const port = hostPort?.[2] === undefined ? null : Number(hostPort[2]);
   if (!hostPort || (port !== null && (port < 1 || port > 65535))) {
     throw invalid(`${name} must have a valid host and port`);
@@ -77,7 +84,10 @@ export function parseHttpsUrl(raw: unknown, name: string, invalid: InvalidInput)
   if (scheme !== 'https' && !(scheme === 'http' && LOOPBACK_HOSTS.includes(host))) {
     throw invalid(`${name} must use https (http only for localhost)`);
   }
-  return `${scheme}://${authority}${m[3]}`.replace(/\/+$/, '');
+  if (!URL_PATH.test(m[3]) || DOT_SEGMENT.test(m[3])) {
+    throw invalid(`${name} must have a plain path (percent-encode other characters)`);
+  }
+  return `${scheme}://${host}${port === null ? '' : `:${port}`}${m[3]}`.replace(/\/+$/, '');
 }
 
 /** A trimmed, non-empty string option, or the `invalid` error. */
@@ -175,7 +185,19 @@ export function requestIdFrom(
 
 const DEFAULT_PORTS: Record<string, string> = { https: '443', http: '80' };
 
-/** scheme://host[:port]/path, lower-cased host, default port dropped; null if unparseable. */
+/** `%XX` decoded, so `a%3Ab` and `a:b` compare equal; unchanged if malformed. */
+function decodePath(path: string): string {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
+/**
+ * scheme://host[:port]/path for comparing: lower-cased host, default port
+ * dropped, path percent-decoded; null if unparseable.
+ */
 function urlKey(raw: string): string | null {
   const m = /^([a-zA-Z][a-zA-Z0-9+.-]*):\/\/([^/?#]*)([^?#]*)/.exec(raw);
   if (!m) return null;
@@ -183,7 +205,7 @@ function urlKey(raw: string): string | null {
   const hostPort = /^(\[[0-9a-fA-F:.]+\]|[^:[\]@]+)(?::(\d{1,5}))?$/.exec(m[2]);
   if (!hostPort) return null;
   const port = hostPort[2] && hostPort[2] !== DEFAULT_PORTS[scheme] ? `:${hostPort[2]}` : '';
-  return `${scheme}://${hostPort[1].toLowerCase()}${port}${m[3] || '/'}`;
+  return `${scheme}://${hostPort[1].toLowerCase()}${port}${decodePath(m[3]) || '/'}`;
 }
 
 /**
