@@ -67,9 +67,13 @@ export type HawcxTokenErrorCode =
    * was sent. Wait for that call and use the refresh token it returns.
    */
   | 'refresh_in_progress'
-  /** Any other refusal of a refresh. */
+  /**
+   * Any other refusal of a refresh. With a `status` of 500 or more (a gateway
+   * error, say) the token may still be live or already rotated, as after
+   * `network_error`.
+   */
   | 'refresh_failed'
-  /** Any other refusal of a revocation. */
+  /** Any other refusal of a revocation. With a `status` of 500 or more, retry. */
   | 'revoke_failed'
   /**
    * 429 or 503; see `retryAfter`. A refresh token is normally still live:
@@ -250,9 +254,10 @@ function normalizeScope(scope: unknown): string | undefined {
 /**
  * Refreshes in flight, keyed by the refresh token alone and shared by every
  * client in the app. Hawcx rotates refresh tokens and treats a second use of a
- * spent one as theft (it revokes the whole token family), so a token must
- * never be sent twice: a second call with the same scope shares the request,
- * one with another scope is refused without sending.
+ * spent one as theft (it revokes the whole token family), so overlapping calls
+ * must not both send a token: a second call with the same scope shares the
+ * request, one with another scope is refused without sending. A call made after
+ * the first one finished is not caught here; see `refresh`.
  */
 const inflightRefreshes = new Map<
   string,

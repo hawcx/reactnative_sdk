@@ -422,7 +422,9 @@ Refresh and revoke errors use the same `HawcxTokenError`, with these codes as we
 `refresh_token_invalid` (spent, revoked or expired, the session ended, or refresh tokens
 are off for the project or client: sign in again), `invalid_scope`, `refresh_not_allowed`
 (the client may not use refresh tokens), `refresh_unavailable` (refresh tokens are off on
-the server), `refresh_in_progress`, `refresh_failed` and `revoke_failed`.
+the server), `refresh_in_progress`, `refresh_failed` and `revoke_failed`. Treat
+`refresh_failed` or `revoke_failed` with a `status` of 500 or more (a gateway error, say)
+like `network_error`: don't sign the user out because of it.
 
 Apps with a backend should keep sending the code to the backend, as above.
 
