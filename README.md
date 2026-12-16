@@ -265,22 +265,28 @@ await initialize({
   Keystore while the code screen shows, so the link can resume it after the app was
   killed.
 
-Pass every incoming URL to `completeMagicLinkRedirect`.
+Pass every incoming URL to `completeMagicLinkRedirect`, and don't filter repeats.
 `Linking.getInitialURL()` and the `'url'` listener can both deliver the same URL (for
-example, a cold start from the link), and a magic-link token is single-use, so skip a URL
-you have already handled:
+example, a cold start from the link); the native SDKs send it once.
 
 ```tsx
-let lastHandledUrl: string | null = null; // module level: survives re-renders and remounts
+// Once, at app start. A link can open the app before this has finished.
+const ready = initialize({ projectApiKey, baseUrl, magicLinkLandingUrl: LANDING_URL });
 
 useEffect(() => {
   const handle = async (url: string | null) => {
-    if (!url || url === lastHandledUrl || !isHawcxMagicLinkUrl(url, LANDING_URL)) {
-      return; // duplicate, or not a magic link: keep your other handlers (OAuth callbacks, ...)
+    if (!url || !isHawcxMagicLinkUrl(url, LANDING_URL)) {
+      return; // not a magic link: keep your other handlers (OAuth callbacks, ...)
     }
-    lastHandledUrl = url;
-    const outcome = await v6.completeMagicLinkRedirect(url);
-    // outcome.outcome: 'resumed' | 'handed_off' | 'failed' | 'not_magic_link'
+    try {
+      await ready; // the saved flow can't be read before this
+      const outcome = await v6.completeMagicLinkRedirect(url);
+      if (outcome.outcome === 'failed' && outcome.retryable) {
+        setRetryUrl(url); // show "Try again", which calls handle(url) once more
+      }
+    } catch (error) {
+      // initialize failed, or the bridge isn't available
+    }
   };
   void Linking.getInitialURL().then(handle);
   const subscription = Linking.addEventListener('url', ({ url }) => void handle(url));
@@ -293,7 +299,8 @@ useEffect(() => {
 | `not_magic_link` | Not a landing URL (no `hawcx_magic_link`, or not on the configured landing URL). Nothing was sent. |
 | `resumed` | This app started the sign-in; it continues through the normal flow events (usually `completed`). |
 | `handed_off` | The sign-in was started elsewhere (another device or the web). Tell the user to go back there. |
-| `failed` | `{ code, message, retryable }`. `retryable: true` (service unavailable, network): the saved flow is kept, try the link again. Otherwise the link is expired or used, or the flow failed after the link was accepted (the error also arrives as a flow `error` event). |
+| `already_handled` | iOS only: this link is being handled, or was. Ignore it; the first call has the result. Android answers a repeat with the first outcome instead. |
+| `failed` | `{ code, message, retryable }`. `retryable: true` (service unavailable, network): the saved flow is kept; call it again with the same URL (the emailed link itself works only once). Otherwise the link is expired or used, or the flow failed after the link was accepted (the error also arrives as a flow `error` event). |
 
 A link that the server refuses for this saved flow (`magic_link_resume_invalid`, for
 example a flow started on another device) falls back to the hand-off automatically.

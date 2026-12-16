@@ -254,10 +254,13 @@ export const refreshHawcxV6AuthState = (
 
 /**
  * Records a `completeMagicLinkRedirect` result on the auth state. A
- * `not_magic_link` result is not about this flow and leaves the state as is.
+ * `not_magic_link` result is not about this flow, and an `already_handled` one
+ * repeats a link whose first call has the result; both leave the state as is.
  */
 export const applyHawcxV6MagicLinkRedirect = (
   state: HawcxV6AuthState,
   outcome: HawcxV6MagicLinkRedirectOutcome,
 ): HawcxV6AuthState =>
-  outcome.outcome === 'not_magic_link' ? state : { ...state, magicLinkRedirect: outcome };
+  outcome.outcome === 'not_magic_link' || outcome.outcome === 'already_handled'
+    ? state
+    : { ...state, magicLinkRedirect: outcome };

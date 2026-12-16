@@ -583,6 +583,7 @@ const normalizeV6MagicLinkRedirectOutcome = (value: unknown): HawcxV6MagicLinkRe
       case 'not_magic_link':
       case 'resumed':
       case 'handed_off':
+      case 'already_handled':
         return { outcome: record.outcome };
       case 'failed':
         return {
@@ -604,6 +605,9 @@ const normalizeV6MagicLinkRedirectOutcome = (value: unknown): HawcxV6MagicLinkRe
  * resolve `{ outcome: 'not_magic_link' }` without a network call. Call
  * `initialize` first (after a cold start too): the saved flow is keyed by the
  * project. On `resumed` the flow continues through the V6 flow events.
+ *
+ * Don't filter repeated URLs: the native SDKs send a link once, however often it
+ * is delivered, and after a retryable failure the same URL has to be passed again.
  */
 export async function completeHawcxMagicLinkRedirect(
   url: string,

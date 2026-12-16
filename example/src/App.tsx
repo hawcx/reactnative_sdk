@@ -41,7 +41,8 @@ import {
 } from './hawcx.config';
 
 // Linking.getInitialURL() and the 'url' listener can both deliver the same URL
-// (cold start from a link); a magic-link token is single-use, so handle it once.
+// (cold start from a link). OAuth callbacks are handled once here; magic links are
+// passed on every time, because the native SDKs already send a repeated one once.
 let lastHandledUrl: string | null = null;
 
 const COLORS = {
@@ -381,7 +382,7 @@ const describeMagicLinkOutcome = (outcome?: HawcxV6MagicLinkRedirectOutcome) => 
       return 'Magic link confirmed. Go back to where you started to finish signing in.';
     case 'failed':
       return outcome.retryable
-        ? `Sign-in is temporarily unavailable. Try the link again. (${outcome.code})`
+        ? `Sign-in is temporarily unavailable. Try again in a moment. (${outcome.code})`
         : `This sign-in link has expired or was already used. Type the code or send a new link. (${outcome.code})`;
     default:
       return null;
@@ -420,6 +421,8 @@ const App = () => {
   const [backendError, setBackendError] = useState<string | null>(null);
   const [currentStage, setCurrentStage] = useState<ExampleStage>('primary');
   const [pendingRedirectUrl, setPendingRedirectUrl] = useState<string | null>(null);
+  // Kept after a retryable failure: the retry has to use the same URL.
+  const [retryMagicLinkUrl, setRetryMagicLinkUrl] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [pendingMethodId, setPendingMethodId] = useState<string | null>(null);
 
@@ -745,7 +748,7 @@ const App = () => {
 
   useEffect(() => {
     const receiveUrl = (url: string) => {
-      if (url === lastHandledUrl) {
+      if (url === lastHandledUrl && !isHawcxMagicLinkUrl(url)) {
         return;
       }
       lastHandledUrl = url;
@@ -790,7 +793,12 @@ const App = () => {
       // Finishes in place (resumed: flow events follow) or hands off to the
       // window that started sign-in. OAuth callbacks keep the path below.
       v6.completeMagicLinkRedirect(url)
-        .then((outcome) => appendLog(`magic-link redirect outcome: ${outcome.outcome}`))
+        .then((outcome) => {
+          appendLog(`magic-link redirect outcome: ${outcome.outcome}`);
+          if (outcome.outcome !== 'already_handled') {
+            setRetryMagicLinkUrl(outcome.outcome === 'failed' && outcome.retryable ? url : null);
+          }
+        })
         .catch((error) => {
           const message = (error as Error)?.message ?? 'Failed to complete the magic link.';
           setWebError(message);
@@ -1298,6 +1306,16 @@ const App = () => {
             >
               {describeMagicLinkOutcome(v6.state.magicLinkRedirect)}
             </Text>
+          ) : null}
+
+          {retryMagicLinkUrl && v6.state.magicLinkRedirect?.outcome === 'failed' ? (
+            <ActionButton
+              variant="secondaryTiny"
+              label="Try again"
+              testID="v6-magic-link-retry"
+              disabled={!!pendingRedirectUrl}
+              onPress={() => setPendingRedirectUrl(retryMagicLinkUrl)}
+            />
           ) : null}
 
           {currentPrompt?.prompt.type === 'select_method' ? (

@@ -26,6 +26,16 @@ describe('iOS bridge exports', () => {
     (match) => match[1],
   ).sort();
 
+  it('maps every native magic-link outcome', () => {
+    const codec = fs
+      .readFileSync(path.join(iosDir, 'HawcxV6BridgeSupport.swift'), 'utf8')
+      .match(/enum HawcxV6MagicLinkOutcomeCodec \{([\s\S]*?)@unknown default/)?.[1];
+    expect(codec).toMatch(/case \.alreadyHandled:[\s\S]*?"outcome": "already_handled"/);
+    for (const outcome of ['not_magic_link', 'resumed', 'handed_off', 'failed']) {
+      expect(codec).toContain(`"outcome": "${outcome}"`);
+    }
+  });
+
   it('exports backend token persistence to React Native', () => {
     expect(swiftBridge).toContain('func storeBackendOAuthTokens(_ userId: NSString,');
     expect(objcBridge).toContain('RCT_EXTERN_METHOD(storeBackendOAuthTokens:(NSString *)userId');

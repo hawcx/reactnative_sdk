@@ -277,6 +277,9 @@ internal enum HawcxV6MagicLinkOutcomeCodec {
                 "message": message,
                 "retryable": retryable
             ]
+        case .alreadyHandled:
+            // The same link delivered twice: the first call carries the result.
+            return ["outcome": "already_handled"]
         @unknown default:
             return [
                 "outcome": "failed",

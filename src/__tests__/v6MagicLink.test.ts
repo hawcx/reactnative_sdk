@@ -224,6 +224,14 @@ describe('completeHawcxMagicLinkRedirect', () => {
     expect(native.v6CompleteMagicLinkRedirect).toHaveBeenCalledWith(MAGIC_URL);
   });
 
+  it('normalizes a repeated link as already handled, not as a failure', async () => {
+    native.v6CompleteMagicLinkRedirect.mockResolvedValueOnce({ outcome: 'already_handled' });
+
+    await expect(completeHawcxMagicLinkRedirect(MAGIC_URL)).resolves.toEqual({
+      outcome: 'already_handled',
+    });
+  });
+
   it('normalizes hand-off and not-a-magic-link outcomes', async () => {
     native.v6CompleteMagicLinkRedirect
       .mockResolvedValueOnce({ outcome: 'handed_off' })
@@ -358,6 +366,38 @@ describe('useHawcxV6Auth magic link', () => {
       status: 'identifier',
       magicLinkRedirect: { outcome: 'handed_off' },
     });
+  });
+
+  it('keeps the first outcome when the same link is delivered again', async () => {
+    native.v6CompleteMagicLinkRedirect
+      .mockResolvedValueOnce({ outcome: 'resumed' })
+      .mockResolvedValueOnce({ outcome: 'already_handled' });
+    await renderHook();
+
+    await act(async () => {
+      await ref.current!.completeMagicLinkRedirect(MAGIC_URL);
+      await ref.current!.completeMagicLinkRedirect(MAGIC_URL);
+    });
+    expect(ref.current!.state.magicLinkRedirect).toEqual({ outcome: 'resumed' });
+  });
+
+  it('lets the same link be tried again after a retryable failure', async () => {
+    native.v6CompleteMagicLinkRedirect
+      .mockResolvedValueOnce({
+        outcome: 'failed',
+        code: 'transport_error',
+        message: 'Sign-in is temporarily unavailable.',
+        retryable: true,
+      })
+      .mockResolvedValueOnce({ outcome: 'resumed' });
+    await renderHook();
+
+    await act(async () => {
+      await ref.current!.completeMagicLinkRedirect(MAGIC_URL);
+      await ref.current!.completeMagicLinkRedirect(MAGIC_URL);
+    });
+    expect(native.v6CompleteMagicLinkRedirect).toHaveBeenCalledTimes(2);
+    expect(ref.current!.state.magicLinkRedirect).toEqual({ outcome: 'resumed' });
   });
 
   it('does not record unrelated urls', async () => {

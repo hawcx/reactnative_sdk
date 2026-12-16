@@ -220,10 +220,14 @@ export type HawcxV6StartOptions = {
  * - `not_magic_link`: the URL has no `hawcx_magic_link` param; route it elsewhere.
  * - `resumed`: this app started the sign-in; it continues through the flow events.
  * - `handed_off`: the sign-in was started elsewhere; that window finishes it.
- * - `failed`: expired or already used, or (when `retryable`) temporarily unavailable.
+ * - `failed`: expired or already used, or (when `retryable`) temporarily unavailable:
+ *   call it again with the same URL.
+ * - `already_handled` (iOS): this link is being handled, or was; ignore it, the first
+ *   call has the result. Android answers a repeat with the first outcome instead.
  */
 export type HawcxV6MagicLinkRedirectOutcome =
   | { outcome: 'not_magic_link' }
   | { outcome: 'resumed' }
   | { outcome: 'handed_off' }
+  | { outcome: 'already_handled' }
   | { outcome: 'failed'; code: string; message: string; retryable: boolean };
