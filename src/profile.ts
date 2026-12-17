@@ -5,7 +5,8 @@
  * The app passes the user's OAuth access token. The helper exchanges it at the
  * token endpoint for a short-lived `profile:self` token (RFC 8693, audience
  * `hx-profile`, no client assertion), caches that token in memory, and calls
- * `/profile/v1/me` with it plus the `X-Config-Id` header the API gateway needs.
+ * `/profile/v1/me` (profile, consents, audit trail) with it plus the
+ * `X-Config-Id` header the API gateway needs.
  *
  * Server requirements: the OP must support the public-client token exchange,
  * and the OAuth client must have "public token exchange" turned on. Without
@@ -13,6 +14,24 @@
  *
  * This module has no React Native imports; it only needs `fetch`.
  */
+import {
+  cleanText,
+  fetchOption,
+  formEncode,
+  isObject,
+  isPrintableToken,
+  jwtExpiry,
+  parseHttpsUrl,
+  parseJsonObject,
+  requestIdFrom,
+  requiredString,
+  retryAfterFrom,
+  sendWithDeadline,
+  strArray,
+  timeoutOption,
+} from './http';
+
+export { jwtExpiry };
 
 export const PROFILE_TOKEN_EXCHANGE_GRANT = 'urn:ietf:params:oauth:grant-type:token-exchange';
 export const PROFILE_SUBJECT_TOKEN_TYPE = 'urn:ietf:params:oauth:token-type:access_token';
@@ -22,10 +41,7 @@ export const PROFILE_SCOPE = 'profile:self';
 /** Exchange again this many seconds before the cached profile token expires. */
 const TOKEN_SKEW_S = 30;
 const DEFAULT_TIMEOUT_MS = 10000;
-/** setTimeout's limit; larger values fire at once. */
-const MAX_TIMEOUT_MS = 2147483647;
 const MAX_TOKEN_LENGTH = 16384;
-const MAX_DETAIL_LENGTH = 300;
 
 /** The signed-in user's profile, as `/profile/v1/me` returns it (snake_case, unknown fields kept). */
 export type HawcxProfile = {
@@ -80,6 +96,64 @@ const PATCH_FIELDS: readonly (keyof HawcxProfilePatch)[] = [
   'timezone',
 ];
 
+/** One consent record, as the service returns it (snake_case, unknown fields kept). */
+export type HawcxConsent = {
+  consent_id: string;
+  purpose: string;
+  /** `granted` or `withdrawn`. */
+  status: string;
+  lawful_basis?: string | null;
+  notice_version?: string | null;
+  source?: string | null;
+  created_at: string;
+  [key: string]: unknown;
+};
+
+/** A consent to record. Every call sends the full state: an omitted field is stored as empty. */
+export type HawcxConsentInput = {
+  status: 'granted' | 'withdrawn';
+  lawful_basis?: string;
+  notice_version?: string;
+  /** Where the user answered, for example `ios-settings`. */
+  source?: string;
+};
+
+export type HawcxConsentsPage = {
+  /** The latest consent for each purpose. On every page, whatever the cursor. */
+  current: Record<string, HawcxConsent>;
+  /** One page of every consent recorded, oldest first. */
+  history: HawcxConsent[];
+  /** Pass back as `cursor` for the next page of `history`; `null` on the last page. */
+  nextCursor: string | null;
+};
+
+/** One entry of the user's audit trail, as the service returns it (snake_case, unknown fields kept). */
+export type HawcxAuditEvent = {
+  event_id: string;
+  actor: string;
+  action: string;
+  resource: string;
+  before_hash?: string | null;
+  after_hash?: string | null;
+  detail?: unknown;
+  created_at: string;
+  [key: string]: unknown;
+};
+
+export type HawcxAuditPage = {
+  /** Newest first. */
+  items: HawcxAuditEvent[];
+  /** Pass back as `cursor` for the next page; `null` on the last page. */
+  nextCursor: string | null;
+};
+
+export type HawcxPageOptions = {
+  /** `nextCursor` of the previous page; `null` or omitted starts at the first page. */
+  cursor?: string | null;
+  /** 1 to 200 (default 50, set by the service). */
+  limit?: number;
+};
+
 export type HawcxProfileErrorCode =
   /** A bad argument; nothing was sent. */
   | 'invalid_input'
@@ -98,7 +172,7 @@ export type HawcxProfileErrorCode =
   | 'forbidden'
   /** 404: no profile for this user. */
   | 'not_found'
-  /** 422: the patch was rejected; see `fields`. */
+  /** 422: the patch was rejected (see `fields`), or the tenant has no such consent purpose. */
   | 'validation_failed'
   /** 429 or 503; see `retryAfter`. */
   | 'unavailable'
@@ -176,31 +250,10 @@ export type HawcxProfileClientOptions = {
   now?: () => number;
 };
 
+type Method = 'GET' | 'PATCH' | 'PUT';
 type CachedToken = { subject: string; token: string; expiresAtS: number };
 
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  v !== null && typeof v === 'object' && !Array.isArray(v);
-
-/**
- * A trimmed, printable, capped string, or null. Any copy of a secret in
- * `secrets` is masked first, so a cut can't leave part of a token behind.
- */
-const cleanText = (v: unknown, secrets: string[] = []): string | null => {
-  if (typeof v !== 'string') return null;
-  let masked = v;
-  for (const secret of secrets) {
-    if (secret.length >= 8) masked = masked.split(secret).join('[redacted]');
-  }
-  // eslint-disable-next-line no-control-regex
-  const t = masked.replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
-  if (t === '') return null;
-  return t.length > MAX_DETAIL_LENGTH ? `${t.slice(0, MAX_DETAIL_LENGTH)}...` : t;
-};
-
-const strArray = (v: unknown): string[] | null =>
-  Array.isArray(v) && v.every((x) => typeof x === 'string') ? (v as string[]) : null;
-
-const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]', '10.0.2.2'];
+const invalidInput = (message: string) => new HawcxProfileError('invalid_input', message);
 
 /**
  * Parse a base URL without the `URL` class (React Native's is incomplete).
@@ -208,86 +261,8 @@ const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]', '10.0.2.2'];
  * Returns the URL without trailing slashes.
  */
 export function parseBaseUrl(raw: unknown, name: string): string {
-  if (typeof raw !== 'string' || raw.trim() === '') {
-    throw new HawcxProfileError('invalid_input', `${name} is required`);
-  }
-  const value = raw.trim();
-  // eslint-disable-next-line no-control-regex
-  if (/[\s\u0000-\u001f\u007f]/.test(value)) {
-    throw new HawcxProfileError('invalid_input', `${name} must not contain spaces`);
-  }
-  const m = /^([a-zA-Z][a-zA-Z0-9+.-]*):\/\/([^/?#]*)([^?#]*)$/.exec(value);
-  if (!m) {
-    throw new HawcxProfileError(
-      'invalid_input',
-      `${name} must be an absolute URL with no query or fragment`,
-    );
-  }
-  const scheme = m[1].toLowerCase();
-  const authority = m[2];
-  if (authority.includes('@')) {
-    throw new HawcxProfileError('invalid_input', `${name} must not contain credentials`);
-  }
-  if (authority === '' || /\s/.test(authority) || authority.includes('\\')) {
-    throw new HawcxProfileError('invalid_input', `${name} must have a valid host`);
-  }
-  const hostPort = /^(\[[0-9a-fA-F:.]+\]|[^:[\]]+)(?::(\d{1,5}))?$/.exec(authority);
-  const port = hostPort?.[2] === undefined ? null : Number(hostPort[2]);
-  if (!hostPort || (port !== null && (port < 1 || port > 65535))) {
-    throw new HawcxProfileError('invalid_input', `${name} must have a valid host and port`);
-  }
-  const host = hostPort[1].toLowerCase();
-  if (scheme !== 'https' && !(scheme === 'http' && LOOPBACK_HOSTS.includes(host))) {
-    throw new HawcxProfileError(
-      'invalid_input',
-      `${name} must use https (http only for localhost)`,
-    );
-  }
-  return `${scheme}://${authority}${m[3]}`.replace(/\/+$/, '');
+  return parseHttpsUrl(raw, name, invalidInput);
 }
-
-const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-
-/** Decode base64url to a string (UTF-8). No `atob`/`Buffer`, so it runs on any RN engine. */
-function base64UrlDecode(input: string): string | null {
-  const bytes: number[] = [];
-  let buffer = 0;
-  let bits = 0;
-  for (let i = 0; i < input.length; i++) {
-    const idx = B64.indexOf(input[i]);
-    if (idx < 0) return null;
-    buffer = (buffer << 6) | idx;
-    bits += 6;
-    if (bits >= 8) {
-      bits -= 8;
-      bytes.push((buffer >> bits) & 0xff);
-    }
-  }
-  try {
-    return decodeURIComponent(bytes.map((b) => `%${b.toString(16).padStart(2, '0')}`).join(''));
-  } catch {
-    return null;
-  }
-}
-
-/** The `exp` claim (epoch seconds) of a JWT, unverified; null if absent or unreadable. */
-export function jwtExpiry(token: string): number | null {
-  const parts = token.split('.');
-  if (parts.length !== 3) return null;
-  const json = base64UrlDecode(parts[1]);
-  if (json === null) return null;
-  try {
-    const claims: unknown = JSON.parse(json);
-    if (!isObject(claims)) return null;
-    const exp = claims.exp;
-    return typeof exp === 'number' && Number.isFinite(exp) ? Math.floor(exp) : null;
-  } catch {
-    return null;
-  }
-}
-
-const formEncode = (fields: [string, string][]): string =>
-  fields.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&');
 
 /** Form body of the public-client exchange. No client assertion. */
 export function buildProfileTokenExchangeBody(
@@ -309,19 +284,15 @@ const checkToken = (token: unknown): string => {
   if (typeof token !== 'string' || token.length === 0 || token.length > MAX_TOKEN_LENGTH) {
     throw new HawcxProfileError('invalid_input', 'accessToken must be a non-empty string');
   }
-  if (!/^[\x21-\x7e]+$/.test(token)) {
+  if (!isPrintableToken(token)) {
     throw new HawcxProfileError('invalid_input', 'accessToken contains invalid characters');
   }
   return token;
 };
 
-const retryAfterFrom = (headers: Headers): number | null => {
-  const ra = headers.get('Retry-After');
-  return ra !== null && /^\d{1,9}$/.test(ra.trim()) ? Number(ra.trim()) : null;
-};
-
 /**
- * Read and edit the signed-in user's own Hawcx profile from the app.
+ * Read and edit the signed-in user's own Hawcx profile and consents, and read
+ * their audit trail, from the app.
  *
  * ```ts
  * const profiles = new HawcxProfileClient({ baseUrl, configId, clientId });
@@ -356,51 +327,55 @@ export class HawcxProfileClient {
     );
     const profileBase = parseBaseUrl(options.profileBaseUrl ?? `${base}/profile`, 'profileBaseUrl');
     this.meUrl = `${profileBase}/v1/me`;
-    const id = typeof options.clientId === 'string' ? options.clientId.trim() : '';
-    if (id === '') throw new HawcxProfileError('invalid_input', 'clientId is required');
-    const config = typeof options.configId === 'string' ? options.configId.trim() : '';
-    if (config === '') throw new HawcxProfileError('invalid_input', 'configId is required');
-    this.clientId = id;
-    this.configId = config;
+    this.clientId = requiredString(options.clientId, 'clientId', invalidInput);
+    this.configId = requiredString(options.configId, 'configId', invalidInput);
     const audience = options.audience === undefined ? PROFILE_AUDIENCE : options.audience;
-    if (typeof audience !== 'string' || !/^[\x21-\x7e]+$/.test(audience)) {
+    if (typeof audience !== 'string' || !isPrintableToken(audience)) {
       throw new HawcxProfileError('invalid_input', 'audience must be a non-empty string');
     }
     this.audience = audience;
-    const t = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-    if (typeof t !== 'number' || !Number.isFinite(t) || t <= 0 || t > MAX_TIMEOUT_MS) {
-      throw new HawcxProfileError('invalid_input', 'timeoutMs must be between 1 and 2147483647');
-    }
-    this.timeoutMs = t;
-    const f = options.fetch ?? (typeof fetch === 'function' ? fetch : undefined);
-    if (typeof f !== 'function') {
-      throw new HawcxProfileError('invalid_input', 'fetch is not available');
-    }
-    this.fetchImpl = f;
+    this.timeoutMs = timeoutOption(options.timeoutMs, DEFAULT_TIMEOUT_MS, invalidInput);
+    this.fetchImpl = fetchOption(options.fetch, invalidInput);
     this.now = options.now ?? Date.now;
   }
 
   /** The user's profile. */
   getMyProfile(accessToken: string): Promise<HawcxProfile> {
-    return this.withProfileToken(accessToken, (token) =>
-      this.profileRequest('GET', token, undefined, accessToken),
-    );
+    return this.call(accessToken, 'GET', '', undefined, toProfile);
   }
 
   /**
    * Change the user's own profile and return it as saved. Send only the
    * fields that changed; `null` clears one.
    */
-  updateMyProfile(accessToken: string, patch: HawcxProfilePatch): Promise<HawcxProfile> {
-    let body: string;
-    try {
-      body = JSON.stringify(checkPatch(patch));
-    } catch (error) {
-      return Promise.reject(error);
-    }
-    return this.withProfileToken(accessToken, (token) =>
-      this.profileRequest('PATCH', token, body, accessToken),
-    );
+  async updateMyProfile(accessToken: string, patch: HawcxProfilePatch): Promise<HawcxProfile> {
+    const body = JSON.stringify(checkPatch(patch));
+    return this.call(accessToken, 'PATCH', '', body, toProfile);
+  }
+
+  /** The user's current consents, and one page of every consent recorded. */
+  async getMyConsents(accessToken: string, page?: HawcxPageOptions): Promise<HawcxConsentsPage> {
+    return this.call(accessToken, 'GET', `/consents${pageQuery(page)}`, undefined, toConsents);
+  }
+
+  /**
+   * Grant or withdraw one consent and return it as saved. `purpose` must be one
+   * the tenant has configured (otherwise `validation_failed`). Safe to repeat
+   * after a timeout: the same state twice is recorded once.
+   */
+  async setMyConsent(
+    accessToken: string,
+    purpose: string,
+    consent: HawcxConsentInput,
+  ): Promise<HawcxConsent> {
+    const path = `/consents/${purposeSegment(purpose)}`;
+    const body = JSON.stringify(checkConsent(consent));
+    return this.call(accessToken, 'PUT', path, body, toConsent);
+  }
+
+  /** One page of the user's own audit trail. */
+  async getMyAudit(accessToken: string, page?: HawcxPageOptions): Promise<HawcxAuditPage> {
+    return this.call(accessToken, 'GET', `/audit${pageQuery(page)}`, undefined, toAudit);
   }
 
   /** Forget the cached profile token. Call on sign-out or user switch. */
@@ -410,10 +385,23 @@ export class HawcxProfileClient {
     this.generation += 1;
   }
 
-  private async withProfileToken(
+  /** One `/v1/me` request; `read` turns the JSON answer into the result, or null if it isn't one. */
+  private call<T>(
     accessToken: string,
-    call: (profileToken: string) => Promise<HawcxProfile>,
-  ): Promise<HawcxProfile> {
+    method: Method,
+    path: string,
+    body: string | undefined,
+    read: (data: Record<string, unknown>) => T | null,
+  ): Promise<T> {
+    return this.withProfileToken(accessToken, (token) =>
+      this.profileRequest(method, path, token, body, accessToken, read),
+    );
+  }
+
+  private async withProfileToken<T>(
+    accessToken: string,
+    call: (profileToken: string) => Promise<T>,
+  ): Promise<T> {
     const subject = checkToken(accessToken);
     const generation = this.generation;
     const reused = this.usable(subject);
@@ -423,7 +411,7 @@ export class HawcxProfileClient {
     } catch (error) {
       // A cached token the service no longer accepts (for example after a
       // signing-key rotation): exchange once more and retry once. A 401 means
-      // the request did not run, so a PATCH is safe to repeat. Not after
+      // the request did not run, so a PATCH or PUT is safe to repeat. Not after
       // clearCache(): the user signed out while this call was in flight.
       const retry =
         reused !== null &&
@@ -437,10 +425,10 @@ export class HawcxProfileClient {
   }
 
   /** Run `call`; forget the token if the service refused it. */
-  private async callAndDropOnRefusal(
+  private async callAndDropOnRefusal<T>(
     token: CachedToken,
-    call: (profileToken: string) => Promise<HawcxProfile>,
-  ): Promise<HawcxProfile> {
+    call: (profileToken: string) => Promise<T>,
+  ): Promise<T> {
     try {
       return await call(token.token);
     } catch (error) {
@@ -490,7 +478,7 @@ export class HawcxProfileClient {
       throw exchangeError(res.status, res.headers, data, [subject]);
     }
     const token = data?.access_token;
-    if (typeof token !== 'string' || token === '' || !/^[\x21-\x7e]+$/.test(token)) {
+    if (typeof token !== 'string' || token === '' || !isPrintableToken(token)) {
       throw new HawcxProfileError('invalid_response', 'Token exchange returned no access_token', {
         status: res.status,
       });
@@ -521,78 +509,142 @@ export class HawcxProfileClient {
     return entry;
   }
 
-  private async profileRequest(
-    method: 'GET' | 'PATCH',
+  private async profileRequest<T>(
+    method: Method,
+    path: string,
     profileToken: string,
     body: string | undefined,
     subject: string,
-  ): Promise<HawcxProfile> {
+    read: (data: Record<string, unknown>) => T | null,
+  ): Promise<T> {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${profileToken}`,
       Accept: 'application/json',
       'X-Config-Id': this.configId,
     };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
-    const { res, text } = await this.send(this.meUrl, { method, headers, body });
+    const { res, text } = await this.send(`${this.meUrl}${path}`, { method, headers, body });
     const data = parseJsonObject(text);
     if (!res.ok) {
       throw profileError(res.status, res.headers, data, [profileToken, subject]);
     }
-    if (!data || typeof data.user_id !== 'string') {
+    const result = data ? read(data) : null;
+    if (result === null) {
       throw new HawcxProfileError(
         'invalid_response',
         'Profile service returned an unexpected body',
         { status: res.status, requestId: requestIdFrom(res.headers, null) },
       );
     }
-    return data as HawcxProfile;
+    return result;
   }
 
-  /**
-   * One request, response and body, under a single deadline. The deadline
-   * holds even when an injected fetch ignores the abort signal.
-   */
-  private async send(url: string, init: RequestInit): Promise<{ res: Response; text: string }> {
-    const controller = typeof AbortController === 'function' ? new AbortController() : null;
-    // Called unbound: a browser's fetch throws "Illegal invocation" with `this` set.
-    const fetchFn = this.fetchImpl;
-    const run = async () => {
-      let res: Response;
-      try {
-        res = await fetchFn(url, {
-          ...init,
-          signal: controller?.signal,
-          credentials: 'omit',
-          // Honoured on web; React Native's fetch follows redirects regardless.
-          redirect: 'manual',
-        } as RequestInit);
-      } catch {
-        throw new HawcxProfileError('network_error', 'Request failed before a response arrived');
-      }
-      try {
-        return { res, text: await res.text() };
-      } catch {
-        throw new HawcxProfileError('invalid_response', 'Response body could not be read', {
-          status: res.status,
-        });
-      }
-    };
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const deadline = new Promise<never>((_resolve, reject) => {
-      timer = setTimeout(() => {
-        reject(new HawcxProfileError('timeout', `Request timed out after ${this.timeoutMs} ms`));
-        controller?.abort();
-      }, this.timeoutMs);
-    });
-    const request = run();
-    // The loser of the race must not surface as an unhandled rejection.
-    void request.catch(() => undefined);
-    try {
-      return await Promise.race([request, deadline]);
-    } finally {
-      clearTimeout(timer);
-    }
+  /** One request under a single deadline (see sendWithDeadline). */
+  private send(url: string, init: RequestInit): Promise<{ res: Response; text: string }> {
+    return sendWithDeadline(
+      this.fetchImpl,
+      url,
+      init,
+      this.timeoutMs,
+      (code, message, status) => new HawcxProfileError(code, message, { status }),
+    );
   }
+}
+
+const toProfile = (d: Record<string, unknown>): HawcxProfile | null =>
+  typeof d.user_id === 'string' ? (d as HawcxProfile) : null;
+
+const toConsent = (d: Record<string, unknown>): HawcxConsent | null =>
+  typeof d.purpose === 'string' && typeof d.status === 'string' ? (d as HawcxConsent) : null;
+
+/** The page's `next_cursor`; `undefined` when it is neither a string nor absent/null. */
+function nextCursorOf(d: Record<string, unknown>): string | null | undefined {
+  const next = d.next_cursor ?? null;
+  if (next === null || next === '') return null;
+  return typeof next === 'string' ? next : undefined;
+}
+
+function toConsents(d: Record<string, unknown>): HawcxConsentsPage | null {
+  const nextCursor = nextCursorOf(d);
+  if (!isObject(d.current) || !Array.isArray(d.history) || nextCursor === undefined) return null;
+  return {
+    current: d.current as Record<string, HawcxConsent>,
+    history: d.history as HawcxConsent[],
+    nextCursor,
+  };
+}
+
+function toAudit(d: Record<string, unknown>): HawcxAuditPage | null {
+  const nextCursor = nextCursorOf(d);
+  if (!Array.isArray(d.items) || nextCursor === undefined) return null;
+  return { items: d.items as HawcxAuditEvent[], nextCursor };
+}
+
+/** encodeURIComponent, refusing text it can't encode (half of a surrogate pair). */
+function encodePart(value: string, name: string): string {
+  try {
+    return encodeURIComponent(value);
+  } catch {
+    throw invalidInput(`${name} contains invalid characters`);
+  }
+}
+
+/** `?limit=..&cursor=..`, or an empty string. */
+function pageQuery(page: unknown): string {
+  if (page === undefined) return '';
+  if (!isObject(page)) throw invalidInput('page must be an object');
+  const { limit, cursor } = page;
+  const parts: string[] = [];
+  if (limit !== undefined) {
+    if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1 || limit > 200) {
+      throw invalidInput('limit must be a whole number from 1 to 200');
+    }
+    parts.push(`limit=${limit}`);
+  }
+  if (cursor !== undefined && cursor !== null) {
+    if (typeof cursor !== 'string' || cursor === '') {
+      throw invalidInput('cursor must be a non-empty string');
+    }
+    parts.push(`cursor=${encodePart(cursor, 'cursor')}`);
+  }
+  return parts.length ? `?${parts.join('&')}` : '';
+}
+
+/**
+ * A consent purpose as one path segment. A slash is refused rather than
+ * encoded: a proxy may decode `%2F` back into a separator.
+ */
+function purposeSegment(purpose: unknown): string {
+  if (
+    typeof purpose !== 'string' ||
+    purpose === '' ||
+    purpose === '.' ||
+    purpose === '..' ||
+    // eslint-disable-next-line no-control-regex
+    /[/\\\u0000-\u001f\u007f]/.test(purpose)
+  ) {
+    throw invalidInput('purpose must be a non-empty string without slashes or control characters');
+  }
+  return encodePart(purpose, 'purpose');
+}
+
+const CONSENT_TEXT_FIELDS = ['lawful_basis', 'notice_version', 'source'];
+
+function checkConsent(consent: unknown): Record<string, string> {
+  if (!isObject(consent)) throw invalidInput('consent must be an object');
+  const { status } = consent;
+  if (status !== 'granted' && status !== 'withdrawn') {
+    throw invalidInput("status must be 'granted' or 'withdrawn'");
+  }
+  const out: Record<string, string> = { status };
+  for (const key of Object.keys(consent)) {
+    const v = consent[key];
+    if (key === 'status' || v === undefined) continue;
+    if (!CONSENT_TEXT_FIELDS.includes(key)) throw invalidInput(`${key} is not a consent field`);
+    if (typeof v !== 'string') throw invalidInput(`${key} has the wrong type`);
+    out[key] = v;
+  }
+  return out;
 }
 
 function checkPatch(patch: unknown): HawcxProfilePatch {
@@ -620,19 +672,6 @@ function checkPatch(patch: unknown): HawcxProfilePatch {
     throw new HawcxProfileError('invalid_input', 'patch has no fields to change');
   }
   return out as HawcxProfilePatch;
-}
-
-function parseJsonObject(text: string): Record<string, unknown> | null {
-  try {
-    const v: unknown = JSON.parse(text);
-    return isObject(v) ? v : null;
-  } catch {
-    return null;
-  }
-}
-
-function requestIdFrom(headers: Headers, body: Record<string, unknown> | null): string | null {
-  return cleanText(headers.get('X-Request-Id')) ?? cleanText(body?.request_id);
 }
 
 function exchangeError(

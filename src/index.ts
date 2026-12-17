@@ -26,11 +26,27 @@ import { routeWebLoginScan, type HawcxV6QrApprovalResult } from './v6WebLogin';
 
 export { HawcxProfileClient, HawcxProfileError, PROFILE_AUDIENCE, PROFILE_SCOPE } from './profile';
 export type {
+  HawcxAuditEvent,
+  HawcxAuditPage,
+  HawcxConsent,
+  HawcxConsentInput,
+  HawcxConsentsPage,
+  HawcxPageOptions,
   HawcxProfile,
   HawcxProfileClientOptions,
   HawcxProfileErrorCode,
   HawcxProfilePatch,
 } from './profile';
+export { HawcxTokenClient, HawcxTokenError } from './token';
+export type {
+  HawcxCodeExchangeResult,
+  HawcxExchangeCodeOptions,
+  HawcxIdTokenClaims,
+  HawcxRefreshOptions,
+  HawcxRefreshResult,
+  HawcxTokenClientOptions,
+  HawcxTokenErrorCode,
+} from './token';
 
 export type {
   HawcxV6AwaitApprovalPrompt,

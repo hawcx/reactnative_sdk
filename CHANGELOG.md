@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 - Add `HawcxProfileClient` to read and edit the signed-in user's own Hawcx Profile from apps that act as a public OAuth client: token exchange for a `profile:self` token, in-memory cache capped at the access token's expiry, `X-Config-Id` on `/profile/v1`, typed `HawcxProfileError`. Needs an OP with the public-client token exchange and the per-client opt-in turned on.
+- Add the signed-in user's own consents and audit trail to `HawcxProfileClient`: `getMyConsents`, `setMyConsent` and `getMyAudit`, with cursor paging.
+- Add `HawcxTokenClient.exchangeCode` so apps without a backend can redeem the V6 sign-in's authorization code and PKCE verifier at `/oauth2/token` as a public OAuth client (no secret): returns the ID token, its claims (checked for `aud`/`azp`, `sub`, optional `iss` and `nonce`), the access token and, when issued, a refresh token; typed `HawcxTokenError`.
+- Add `HawcxTokenClient.refresh` (refresh-token grant with rotation; overlapping refreshes of the same token share one request, and one with another scope is refused without sending) and `HawcxTokenClient.revoke` (RFC 7009) for public clients, with the backend SDKs' error codes mapped onto `HawcxTokenError`.
+- `HawcxProfileClient` and `HawcxTokenClient` refuse an answer that was redirected away from the requested endpoint (React Native's `fetch` follows redirects). Base URLs the native stack would rewrite (a non-ASCII host, `..` in the path, unescaped characters such as `|`) are refused with `invalid_input`.
 
 ## [1.1.5] - 2026-04-24
 - Fix iOS React Native bridge exports for backend token persistence, post-auth session notification, and push helper APIs.

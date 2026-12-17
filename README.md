@@ -324,11 +324,116 @@ For backend implementation details, see:
 - [Node.js backend quickstart](https://docs.hawcx.com/docs/v1/sdk-reference/backend/nodejs/quickstart)
 - [Python backend quickstart](https://docs.hawcx.com/docs/v1/sdk-reference/backend/python/quickstart)
 
+## Code Exchange in the App (apps without a backend)
+
+An app with no backend of its own can redeem the code itself as a public OAuth client:
+no client secret or key ships in the app. `HawcxTokenClient.exchangeCode` makes the same
+`/oauth2/token` call as the backend SDKs' `exchangeCode`:
+
+```tsx
+import { HawcxTokenClient, HawcxTokenError } from '@hawcx/react-native-sdk';
+
+const tokens = new HawcxTokenClient({
+  baseUrl: 'https://stage-api.hawcx.com', // same host as initialize()
+  configId: '<YOUR_CONFIG_ID>',           // same value as projectApiKey
+  clientId: '<YOUR_PUBLIC_CLIENT_ID>',
+});
+
+// When the V6 flow completes (v6.state.completed is a HawcxV6CompletedPayload):
+const { authCode, codeVerifier } = v6.state.completed;
+// codeVerifier is set unless you passed your own codeChallenge; then use your verifier.
+if (!codeVerifier) throw new Error('no PKCE verifier');
+const { claims, idToken, accessToken, expiresIn } = await tokens.exchangeCode(
+  authCode,
+  codeVerifier,
+);
+// claims.sub is the signed-in user. Keep the tokens in the Keychain / Keystore.
+```
+
+How it works:
+
+- It posts `grant_type=authorization_code`, the code, the PKCE verifier and your
+  `client_id` to `/oauth2/token`, with the `X-Config-Id` header. No secret, no client
+  assertion.
+- It returns `idToken`, its `claims`, and `accessToken`, `tokenType`, `expiresIn`,
+  `scope` and `refreshToken` when the answer has them. Pass `accessToken` to
+  `HawcxProfileClient` (below).
+- It checks that the ID token is for your app: `aud` names your `clientId`, `sub` is
+  present, `iss` matches the `issuer` option if you set it, and `nonce` matches
+  `expectedNonce` if you pass one. It does not check the signature: the token came
+  from the token endpoint over TLS (an answer redirected anywhere else is refused),
+  which OIDC Core 3.1.3.7 accepts instead. It does not compare `exp` with the phone's
+  clock: ID tokens are short-lived (a minute by default) and phone clocks drift. A
+  server that receives the ID token must verify it in full.
+- A code works once. On `network_error` or `timeout` the code may already be spent:
+  start a new sign-in instead of retrying. After `unavailable`, retry once with the
+  same code only if little time has passed; if that answers `invalid_grant`, start a
+  new sign-in.
+- Optional settings: `tokenEndpoint` (default `{baseUrl}/oauth2/token`),
+  `revocationEndpoint` (default `{baseUrl}/oauth2/revoke`), `issuer`, `timeoutMs`
+  (default 10000), and per call `redirectUri` and `expectedNonce`. The embedded V6 flow
+  needs neither `redirectUri` nor `expectedNonce`.
+
+Setup: in the Hawcx console, use an OAuth client of the same project as `configId`,
+registered as a public client (no secret), and pass its client ID. The ID token's `aud`
+is that client ID. A client from another project can't redeem the code and gets
+`invalid_grant` on every sign-in.
+
+Errors are `HawcxTokenError` with a `code`: `invalid_grant` (code spent, expired or the
+verifier doesn't match: sign in again), `client_not_allowed` (unknown or malformed
+client ID, or not a public client), `unavailable` (see `retryAfter`), `exchange_failed`, `id_token_invalid`,
+`invalid_response`, `network_error`, `timeout`, `invalid_input`. Messages never contain
+the code, the verifier or a token.
+
+### Refresh and revoke
+
+```tsx
+// Before the access token runs out (expiresIn), get a new one:
+const next = await tokens.refresh(refreshToken);
+// Hawcx rotates refresh tokens: store next.refreshToken and drop the old one.
+
+// On sign-out:
+await tokens.revoke(refreshToken);
+```
+
+- `refresh` sends `grant_type=refresh_token` and your `client_id` to `/oauth2/token`.
+  It returns `accessToken`, the rotated `refreshToken`, `tokenType`, `expiresIn` and
+  `scope`. The optional `scope` narrows the grant and must include `openid`.
+- Hawcx treats a second use of a spent refresh token as theft and revokes the whole
+  token family, which signs the user out. Overlapping `refresh` calls with the same token
+  share one request (with another `scope`, the later call fails with
+  `refresh_in_progress` and sends nothing). That only covers calls in progress at the
+  same time in this JavaScript runtime: read, refresh and store the token inside one
+  lock in your app, and never refresh the same token from an app extension or a
+  background task as well.
+- After `unavailable` the refresh token is normally still live: retry after
+  `retryAfter`. After `network_error`, `timeout` or `invalid_response` it may already
+  have been rotated; if a retry answers `refresh_token_invalid`, the user signs in again.
+- `revoke` posts the token to `/oauth2/revoke`. Hawcx revokes its whole chain and
+  answers the same whether or not the token was live. Retry after `unavailable`,
+  `network_error` or `timeout`.
+
+Hawcx issues a refresh token only when refresh tokens are turned on for your project and
+your OAuth client and the sign-in asked for the `offline_access` scope. Embedded
+(`startV6Flow`) sign-ins don't receive refresh tokens yet; until they do, `exchangeCode`
+returns no `refreshToken` and there is nothing to refresh or revoke.
+
+Refresh and revoke errors use the same `HawcxTokenError`, with these codes as well:
+`refresh_token_invalid` (spent, revoked or expired, the session ended, or refresh tokens
+are off for the project or client: sign in again), `invalid_scope`, `refresh_not_allowed`
+(the client may not use refresh tokens), `refresh_unavailable` (refresh tokens are off on
+the server), `refresh_in_progress`, `refresh_failed` and `revoke_failed`. Treat
+`refresh_failed` or `revoke_failed` with a `status` of 500 or more (a gateway error, say)
+like `network_error`: don't sign the user out because of it.
+
+Apps with a backend should keep sending the code to the backend, as above.
+
 ## Profile API (apps without a backend)
 
 If your app redeems the authorization code itself as a public OAuth client (no client
-secret), `HawcxProfileClient` reads and edits the signed-in user's own Hawcx Profile.
-Pass it the user's OAuth access token:
+secret, for example with `HawcxTokenClient` above), `HawcxProfileClient` reads and edits
+the signed-in user's own Hawcx Profile and consents, and reads their audit trail. Pass it
+the user's OAuth access token:
 
 ```tsx
 import { HawcxProfileClient, HawcxProfileError } from '@hawcx/react-native-sdk';
@@ -341,6 +446,14 @@ const profiles = new HawcxProfileClient({
 
 const me = await profiles.getMyProfile(accessToken);
 const saved = await profiles.updateMyProfile(accessToken, { given_name: 'Ada' });
+
+const { current } = await profiles.getMyConsents(accessToken);
+await profiles.setMyConsent(accessToken, 'marketing:offers', {
+  status: 'granted', // or 'withdrawn'
+  source: 'app-settings',
+});
+
+const { items, nextCursor } = await profiles.getMyAudit(accessToken, { limit: 20 });
 
 // On sign-out or user switch:
 profiles.clearCache();
@@ -356,6 +469,13 @@ How it works:
 - `updateMyProfile` sends only the fields you pass. Writable: `given_name`,
   `family_name`, `display_name`, `date_of_birth`, `gender`, `address`, `locale`,
   `timezone`; `null` clears a field. Email and phone are read-only.
+- `getMyConsents` returns `current` (the latest consent for each purpose) and one page of
+  `history`, oldest first. `getMyAudit` returns one page of `items`, newest first. Both take
+  `{ limit, cursor }` (`limit` 1 to 200, default 50). Pass `nextCursor` back as `cursor` for
+  the next page; it is `null` on the last one.
+- `setMyConsent` takes `status` and optionally `lawful_basis`, `notice_version` and `source`.
+  The purpose must be one your tenant has configured, otherwise it fails with
+  `validation_failed`. Repeating the same call after a timeout records the consent once.
 - If the service refuses a cached profile token, it exchanges once more and retries once.
 - Optional settings: `tokenEndpoint` and `profileBaseUrl` (defaults derived from `baseUrl`),
   `audience` (default `hx-profile`, must match the tenant's profile API audience) and
