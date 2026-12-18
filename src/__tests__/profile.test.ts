@@ -130,6 +130,8 @@ describe('HawcxProfileClient', () => {
     const exchangeHeaders = headersOf(calls[0].init);
     expect(exchangeHeaders['Content-Type']).toBe('application/x-www-form-urlencoded');
     expect(exchangeHeaders.Authorization).toBeUndefined();
+    // Same gateway key as HawcxTokenClient sends on /oauth2/token.
+    expect(exchangeHeaders['X-Config-Id']).toBe('cfg-123');
     expect(form(calls[0].init)).toEqual({
       grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
       client_id: 'mobile-app',

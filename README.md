@@ -24,7 +24,7 @@ migration.
 Add the package:
 
 ```bash
-npm install @hawcx/react-native-sdk@1.1.5
+npm install @hawcx/react-native-sdk@1.2.0
 ```
 
 ### iOS
@@ -464,8 +464,8 @@ How it works:
 - It exchanges the access token at `/oauth2/token` for a short-lived `profile:self`
   token (RFC 8693, audience `hx-profile`, no client assertion) and keeps it in memory
   only, never past the access token's own expiry. Concurrent calls share one exchange.
-- It calls `/profile/v1/me` with that token and the `X-Config-Id` header the API
-  gateway requires.
+- It calls `/profile/v1/me` with that token. Every request, the exchange included,
+  carries the `X-Config-Id` header the API gateway keys on.
 - `updateMyProfile` sends only the fields you pass. Writable: `given_name`,
   `family_name`, `display_name`, `date_of_birth`, `gender`, `address`, `locale`,
   `timezone`; `null` clears a field. Email and phone are read-only.
@@ -484,10 +484,10 @@ How it works:
 Server requirements: the Hawcx OP must support the public-client token exchange, and
 your OAuth client must have **Allow profile access for this app's own user** turned on.
 Otherwise calls fail with `HawcxProfileError` code `exchange_not_enabled`.
-`clientId` must be the client that redeemed the sign-in code: an unknown one also reports
-`exchange_not_enabled`, and a different client of the same tenant reports
-`access_token_invalid` (which asks the app to sign in again, so a misconfigured app loops).
-Check `error.detail` to tell these apart.
+`clientId` must be the client that redeemed the sign-in code: an unknown one reports
+`exchange_failed` or `exchange_not_enabled`, depending on where the server rejects it, and
+a different client of the same tenant reports `access_token_invalid` (which asks the app to
+sign in again, so a misconfigured app loops). Check `error.detail` to tell these apart.
 
 Errors are `HawcxProfileError` with a `code`: `exchange_not_enabled`,
 `access_token_invalid` (sign in again), `exchange_failed`, `unauthorized`, `forbidden`,
