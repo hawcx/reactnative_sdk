@@ -25,7 +25,7 @@
    - checks that npm serves the new version;
    - creates a GitHub Release with notes generated from the merged pull requests.
 
-Prerelease versions (`x.y.z-rc.1`) are refused.
+Prerelease versions (`x.y.z-rc.1`) are refused. Every publish becomes npm's `latest`, so release only from the newest line on `main`.
 
 If a run fails before the publish step (for example a version mismatch), delete the tag (`git push origin :refs/tags/vX.Y.Z`), fix `main` and tag again. Once a version is on npm, never move its tag. Re-running a publish for a version that is already on npm does nothing.
 
@@ -39,7 +39,7 @@ pod trunk push HawcxReactNative.podspec
 
 ## One-time setup
 
-Do both before pushing the first tag.
+Do both before pushing the first tag, and create the GitHub environment first. GitHub creates `npm-production` with no reviewers the first time a workflow job uses it. If npm already trusts the workflow at that point, anyone who can push a `v*` tag could publish without approval.
 
 - **GitHub** (a repository admin): Settings → Environments → New environment `npm-production`.
   - Add required reviewers.

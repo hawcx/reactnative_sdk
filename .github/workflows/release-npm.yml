@@ -83,7 +83,8 @@ jobs:
         with:
           node-version: "24" # npm is upgraded below
           registry-url: "https://registry.npmjs.org/"
-          cache: npm
+          # No dependency cache in the job that can publish: npm ci installs
+          # fresh from the lockfile.
 
       # Trusted publishing needs npm >= 11.5. Pinned to an exact version so the
       # publishing job never runs an npm release nobody has reviewed.
