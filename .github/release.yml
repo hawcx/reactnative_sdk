@@ -1,0 +1,38 @@
+# Controls GitHub's auto-generated release notes (used by `gh release create
+# --generate-notes` in release-npm.yml). PRs are grouped into the categories
+# below by their labels; the final "*" catch-all guarantees every merged PR
+# appears even when unlabeled. Labels map to the repo's Conventional Commit
+# prefixes (feat / fix / harden / ci / docs / chore).
+changelog:
+  exclude:
+    authors:
+      - dependabot
+      - github-actions
+  categories:
+    - title: 🚀 Features
+      labels:
+        - feature
+        - enhancement
+        - feat
+    - title: 🔒 Security & Hardening
+      labels:
+        - security
+        - hardening
+        - harden
+    - title: 🐛 Bug Fixes
+      labels:
+        - bug
+        - fix
+    - title: 🏗️ CI / Build / Chore
+      labels:
+        - ci
+        - build
+        - chore
+        - dependencies
+    - title: 📚 Documentation
+      labels:
+        - documentation
+        - docs
+    - title: Other Changes
+      labels:
+        - "*"
