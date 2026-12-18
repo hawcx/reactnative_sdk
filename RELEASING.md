@@ -27,6 +27,10 @@
 
 Prerelease versions (`x.y.z-rc.1`) are refused. Every publish becomes npm's `latest`, so release only from the newest line on `main`.
 
+A manual run (Actions → release-npm → Run workflow, on the tag) publishes but doesn't create the GitHub Release; create it with `gh release create vX.Y.Z --verify-tag --generate-notes` if you need one.
+
+1.2.0 was published by hand, before this workflow existed. The first version the workflow publishes is the next one.
+
 If a run fails before the publish step (for example a version mismatch), delete the tag (`git push origin :refs/tags/vX.Y.Z`), fix `main` and tag again. Once a version is on npm, never move its tag. Re-running a publish for a version that is already on npm does nothing.
 
 ## CocoaPods
