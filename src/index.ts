@@ -94,8 +94,8 @@ const V6_FLOW_EVENT = 'hawcx.v6.flow.event';
 export type HawcxInitializeConfig = {
   projectApiKey: string;
   /**
-   * Tenant-specific Hawcx host (for example: https://hawcx-api.hawcx.com).
-   * The native SDK appends /hc_auth internally—do not add extra paths.
+   * Hawcx API host, the Base URL shown in the Admin Console (for example: https://api.hawcx.com).
+   * The native SDK appends its own paths—do not add any.
    */
   baseUrl?: string;
   oauthConfig?: {

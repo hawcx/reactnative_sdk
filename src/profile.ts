@@ -230,7 +230,7 @@ export class HawcxProfileError extends Error {
 }
 
 export type HawcxProfileClientOptions = {
-  /** Tenant host root, the same value passed to `initialize` (for example `https://stage-api.hawcx.com`). */
+  /** Tenant host root, the same value passed to `initialize` (for example `https://api.hawcx.com`). */
   baseUrl: string;
   /** Config ID of the project, the same value passed to `initialize` as `projectApiKey`. Sent as `X-Config-Id`. */
   configId: string;
