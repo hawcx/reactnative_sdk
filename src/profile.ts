@@ -5,8 +5,8 @@
  * The app passes the user's OAuth access token. The helper exchanges it at the
  * token endpoint for a short-lived `profile:self` token (RFC 8693, audience
  * `hx-profile`, no client assertion), caches that token in memory, and calls
- * `/profile/v1/me` (profile, consents, audit trail) with it plus the
- * `X-Config-Id` header the API gateway needs.
+ * `/profile/v1/me` (profile, consents, audit trail) with it. Every request
+ * carries the `X-Config-Id` header the API gateway keys on.
  *
  * Server requirements: the OP must support the public-client token exchange,
  * and the OAuth client must have "public token exchange" turned on. Without
@@ -470,6 +470,8 @@ export class HawcxProfileClient {
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
         Accept: 'application/json',
+        // Same gateway key HawcxTokenClient sends on /oauth2/token.
+        'X-Config-Id': this.configId,
       },
       body: buildProfileTokenExchangeBody(this.clientId, subject, this.audience),
     });

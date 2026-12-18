@@ -464,8 +464,8 @@ How it works:
 - It exchanges the access token at `/oauth2/token` for a short-lived `profile:self`
   token (RFC 8693, audience `hx-profile`, no client assertion) and keeps it in memory
   only, never past the access token's own expiry. Concurrent calls share one exchange.
-- It calls `/profile/v1/me` with that token and the `X-Config-Id` header the API
-  gateway requires.
+- It calls `/profile/v1/me` with that token. Every request, the exchange included,
+  carries the `X-Config-Id` header the API gateway keys on.
 - `updateMyProfile` sends only the fields you pass. Writable: `given_name`,
   `family_name`, `display_name`, `date_of_birth`, `gender`, `address`, `locale`,
   `timezone`; `null` clears a field. Email and phone are read-only.
