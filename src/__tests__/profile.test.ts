@@ -12,7 +12,7 @@ type Reply =
   | { status: number; body?: unknown; headers?: Record<string, string>; url?: string }
   | Error;
 
-const BASE = 'https://stage-api.hawcx.com';
+const BASE = 'https://api.hawcx.com';
 const TOKEN_URL = `${BASE}/oauth2/token`;
 const ME_URL = `${BASE}/profile/v1/me`;
 
@@ -964,9 +964,9 @@ describe('the redirect check and how native code spells a URL', () => {
     const bad = [
       'https://evil.example.net/profile/v1/me',
       `${BASE}:8443/profile/v1/me`,
-      'http://stage-api.hawcx.com/profile/v1/me',
+      'http://api.hawcx.com/profile/v1/me',
       `${BASE}/profile/v1/other`,
-      'https://stage-api.hawcx.com@evil.example.net/profile/v1/me',
+      'https://api.hawcx.com@evil.example.net/profile/v1/me',
     ];
     for (const url of bad) {
       await expect(answer(url, BASE)).rejects.toMatchObject({ code: 'invalid_response' });

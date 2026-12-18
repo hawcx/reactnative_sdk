@@ -2,7 +2,7 @@
 
 This app is the in-repo maintainer reference app for `@hawcx/react-native-sdk`. It consumes the local workspace package via `file:..` and is meant for day-to-day implementation checks, not public release signoff.
 
-For final published-package validation, use `/Users/agambhullar/hawcx_smoke_tests/react_native_smoke_app`.
+For final published-package validation, install the published package in a separate app instead of this one.
 
 ## What This Example Covers
 
@@ -31,7 +31,7 @@ For final published-package validation, use `/Users/agambhullar/hawcx_smoke_test
    cd example
    npm install
    ```
-2. Set credentials in [hawcx.config.ts](/Users/agambhullar/dev_react/example/src/hawcx.config.ts).
+2. Put your Config ID (and base URL, if it isn't `https://api.hawcx.com`) in [src/hawcx.config.ts](src/hawcx.config.ts). The app has no form for it and shows an error until it is set.
 3. Install iOS pods:
    ```bash
    cd ios
@@ -81,14 +81,14 @@ Use this checklist before treating the in-repo example as healthy:
 These are the maintainer-grade checks we use for this app:
 
 ```bash
-cd /Users/agambhullar/dev_react/example
+cd example   # from the repo root
 npm run lint
 npx tsc -p tsconfig.json --noEmit
 
-cd /Users/agambhullar/dev_react/example/android
+cd android
 ./gradlew assembleDebug
 
-cd /Users/agambhullar/dev_react/example/ios
+cd ../ios
 pod install
 xcodebuild -workspace HawcxExampleApp.xcworkspace -scheme HawcxExampleApp -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO build
 ```

@@ -86,7 +86,7 @@ import { initialize } from '@hawcx/react-native-sdk';
 
 await initialize({
   projectApiKey: '<YOUR_CONFIG_ID>',
-  baseUrl: 'https://stage-api.hawcx.com',
+  baseUrl: 'https://api.hawcx.com', // Base URL from the Admin Console
   autoPollApprovals: true,
 });
 ```
@@ -334,13 +334,15 @@ no client secret or key ships in the app. `HawcxTokenClient.exchangeCode` makes 
 import { HawcxTokenClient, HawcxTokenError } from '@hawcx/react-native-sdk';
 
 const tokens = new HawcxTokenClient({
-  baseUrl: 'https://stage-api.hawcx.com', // same host as initialize()
+  baseUrl: 'https://api.hawcx.com', // same host as initialize()
   configId: '<YOUR_CONFIG_ID>',           // same value as projectApiKey
   clientId: '<YOUR_PUBLIC_CLIENT_ID>',
 });
 
 // When the V6 flow completes (v6.state.completed is a HawcxV6CompletedPayload):
-const { authCode, codeVerifier } = v6.state.completed;
+const completed = v6.state.completed;
+if (!completed) throw new Error('sign-in has not completed');
+const { authCode, codeVerifier } = completed;
 // codeVerifier is set unless you passed your own codeChallenge; then use your verifier.
 if (!codeVerifier) throw new Error('no PKCE verifier');
 const { claims, idToken, accessToken, expiresIn } = await tokens.exchangeCode(
@@ -439,7 +441,7 @@ the user's OAuth access token:
 import { HawcxProfileClient, HawcxProfileError } from '@hawcx/react-native-sdk';
 
 const profiles = new HawcxProfileClient({
-  baseUrl: 'https://stage-api.hawcx.com', // same host as initialize()
+  baseUrl: 'https://api.hawcx.com', // same host as initialize()
   configId: '<YOUR_CONFIG_ID>',           // same value as projectApiKey
   clientId: '<YOUR_PUBLIC_CLIENT_ID>',
 });

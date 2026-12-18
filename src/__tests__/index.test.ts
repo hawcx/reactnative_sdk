@@ -40,14 +40,14 @@ describe('Hawcx React Native SDK', () => {
   it('passes additive V6 initialize options through to native', async () => {
     await initialize({
       projectApiKey: 'key',
-      baseUrl: 'https://stage-api.hawcx.com',
+      baseUrl: 'https://api.hawcx.com',
       relyingParty: 'web-demo',
       autoPollApprovals: false,
     });
 
     expect(NativeModules.HawcxReactNative.initialize).toHaveBeenCalledWith({
       projectApiKey: 'key',
-      baseUrl: 'https://stage-api.hawcx.com',
+      baseUrl: 'https://api.hawcx.com',
       relyingParty: 'web-demo',
       autoPollApprovals: false,
     });
