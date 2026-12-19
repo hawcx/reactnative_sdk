@@ -1,0 +1,232 @@
+name: release-npm
+
+# Publishes @hawcx/react-native-sdk to npm.
+#
+# Trigger: push a tag `v<semver>` on a commit that is on main (for example
+# v1.2.0), or run manually from the Actions tab against that tag
+# (workflow_dispatch) and type the same version.
+#
+# Auth: npm Trusted Publishing (OIDC), no NPM_TOKEN secret. npm swaps the
+# GitHub id-token for a short-lived publish credential at runtime. One-time
+# setup (see RELEASING.md):
+#   npmjs.com -> @hawcx/react-native-sdk -> Settings -> Trusted publishing:
+#   owner=hawcx  repository=reactnative_sdk  workflow=release-npm.yml
+#   environment=npm-production
+# and a GitHub environment `npm-production` on this repo with required
+# reviewers, limited to `v*` tags.
+#
+# The package's `repository.url` must name this repo, or npm refuses the
+# provenance and the publish.
+#
+# CocoaPods: React Native apps take the podspec from the npm package, so this
+# workflow does not push to CocoaPods trunk. See RELEASING.md.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish, without the leading v (for example 1.2.0)"
+        required: true
+
+# Serialize runs per ref so two pushes of the same tag can't race into a
+# double publish. Never cancel a publish midway.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: lint, typecheck, test, build (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["20", "22"]
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  publish:
+    name: publish @hawcx/react-native-sdk
+    needs: [test]
+    runs-on: ubuntu-latest
+    # The trusted-publisher entry on npmjs.com names this environment; the
+    # OIDC id-token is only minted for jobs that declare it.
+    environment: npm-production
+    permissions:
+      id-token: write # trusted publishing + provenance
+      contents: read
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # all branches and tags, to check the tag is on main
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: "24" # npm is upgraded below
+          registry-url: "https://registry.npmjs.org/"
+          # No dependency cache in the job that can publish: npm ci installs
+          # fresh from the lockfile.
+
+      # Trusted publishing needs npm >= 11.5. Pinned to an exact version so the
+      # publishing job never runs an npm release nobody has reviewed.
+      - name: Ensure npm >= 11.5
+        run: |
+          npm install -g npm@11.21.2
+          npm --version
+
+      # Workflow values reach the shell only through env. The dispatch input is
+      # typed by a person, so it must be a plain release version.
+      - name: Resolve publish version
+        id: ver
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            VER="$INPUT_VERSION"
+          else
+            VER="${GITHUB_REF_NAME#v}"
+          fi
+          if [[ ! "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Not a semver version: refusing to publish"
+            exit 1
+          fi
+          if [[ "$VER" == *-* ]]; then
+            echo "::error::$VER is a prerelease. Prereleases are not published to public npm."
+            exit 1
+          fi
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+
+      # Publish only what main already has: the commit being released must be
+      # on main, and it must be the one the tag names.
+      - name: Check the release commit is a v-tag on main
+        shell: bash
+        env:
+          VER: ${{ steps.ver.outputs.version }}
+        run: |
+          set -euo pipefail
+          TAG_SHA=$(git rev-parse -q --verify "refs/tags/v${VER}^{commit}") || {
+            echo "::error::Tag v${VER} does not exist"; exit 1; }
+          if [[ "$TAG_SHA" != "$GITHUB_SHA" ]]; then
+            echo "::error::This run is on ${GITHUB_SHA}, but v${VER} is ${TAG_SHA}. Run it on the tag."
+            exit 1
+          fi
+          # fetch-depth: 0 already fetched every branch, so origin/main is here
+          # without another fetch (the checkout keeps no credentials).
+          git rev-parse -q --verify refs/remotes/origin/main >/dev/null || {
+            echo "::error::origin/main was not fetched"; exit 1; }
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main; then
+            echo "::error::v${VER} is not on main"
+            exit 1
+          fi
+
+      # package.json (npm, and the podspec reads it), the Android library's
+      # default version and the CHANGELOG must all already say this version.
+      - name: Check versions in the source match the release
+        shell: bash
+        env:
+          VER: ${{ steps.ver.outputs.version }}
+        run: |
+          set -euo pipefail
+          PKG=$(node -p "require('./package.json').version")
+          GRADLE=$(node -e "const s=require('fs').readFileSync('android/build.gradle','utf8'); const m=s.match(/HAWCX_REACT_NATIVE_ANDROID_VERSION'\)\s*\?:\s*'([^']+)'/); process.stdout.write(m ? m[1] : '')")
+          echo "release: ${VER}  package.json: ${PKG}  android/build.gradle: ${GRADLE}"
+          if [[ "$PKG" != "$VER" || "$GRADLE" != "$VER" ]]; then
+            echo "::error::Version mismatch. Set package.json and android/build.gradle to ${VER} before tagging."
+            exit 1
+          fi
+          if ! grep -qE "^## \[${VER//./\\.}\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## [${VER}]' section"
+            exit 1
+          fi
+
+      # npm ci runs `prepare` (bob build); `npm publish` runs prepublishOnly
+      # (lint, typecheck, test, build) again before it uploads.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Publish to npm
+        shell: bash
+        env:
+          VER: ${{ steps.ver.outputs.version }}
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          set -uo pipefail
+          # Provenance needs a public source repo; GitHub refuses it for private ones.
+          PROV=""
+          if [[ "$REPO_PRIVATE" == "false" ]]; then PROV="--provenance"; fi
+          echo "publishing ${VER} under dist-tag latest ${PROV}"
+          # Re-running for a version that is already on npm is a no-op.
+          out=$(npm publish $PROV --access public --tag latest 2>&1) && echo "$out" || {
+            echo "$out"
+            echo "$out" | grep -q "cannot publish over the previously published versions" \
+              && echo "Already published, skipping." \
+              || exit 1
+          }
+
+      # Check the registry, not the exit code.
+      - name: Check the version is on npm
+        shell: bash
+        env:
+          VER: ${{ steps.ver.outputs.version }}
+        run: |
+          set -euo pipefail
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            GOT=$(npm view "@hawcx/react-native-sdk@${VER}" version 2>/dev/null || true)
+            if [[ "$GOT" == "$VER" ]]; then
+              echo "@hawcx/react-native-sdk@${VER} is on npm"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::@hawcx/react-native-sdk@${VER} is not on npm after publishing"
+          exit 1
+
+  # After a publish from a tag push, create a GitHub Release with notes
+  # generated from the PRs since the previous tag (.github/release.yml).
+  github-release:
+    name: github release notes
+    needs: [publish]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "GitHub Release $TAG already exists, skipping."
+            exit 0
+          fi
+          gh release create "$TAG" --verify-tag --generate-notes --title "$TAG" --latest
+          echo "Created GitHub Release $TAG"
