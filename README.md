@@ -15,7 +15,7 @@ migration.
 ## Requirements
 
 - React Native 0.73+
-- iOS 17.5+
+- iOS 15.0+
 - Android API 26+
 - OAuth client credentials kept on your backend
 
@@ -24,7 +24,7 @@ migration.
 Add the package:
 
 ```bash
-npm install @hawcx/react-native-sdk@1.2.0
+npm install @hawcx/react-native-sdk@1.2.1
 ```
 
 ### iOS

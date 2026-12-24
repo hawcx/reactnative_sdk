@@ -260,17 +260,17 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Encodable",
             "printedName": "Encodable",
             "usr": "s:SE",
             "mangledName": "$sSE"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -561,17 +561,17 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
             "mangledName": "$sSe"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -744,13 +744,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -762,6 +755,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -1083,17 +1083,17 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Equatable",
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -1571,17 +1571,17 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Equatable",
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -1793,17 +1793,17 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Equatable",
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           },
           {
             "kind": "Conformance",
@@ -2410,13 +2410,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -2435,6 +2428,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -2715,13 +2715,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -2740,6 +2733,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -3580,13 +3580,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Encodable",
             "printedName": "Encodable",
             "usr": "s:SE",
@@ -3598,6 +3591,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -4629,13 +4629,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -4647,6 +4640,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -4904,13 +4904,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -4929,6 +4922,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -5299,13 +5299,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -5317,6 +5310,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -5505,13 +5505,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -5523,6 +5516,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -5891,13 +5891,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -5909,6 +5902,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -6113,13 +6113,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -6131,6 +6124,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -6582,13 +6582,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -6607,6 +6600,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -7105,13 +7105,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -7130,6 +7123,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -7360,13 +7360,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -7385,6 +7378,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -7808,13 +7808,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -7833,6 +7826,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -11344,13 +11344,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Error",
             "printedName": "Error",
             "usr": "s:s5ErrorP",
@@ -11362,6 +11355,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           },
           {
             "kind": "Conformance",
@@ -11538,13 +11538,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Error",
             "printedName": "Error",
             "usr": "s:s5ErrorP",
@@ -11556,6 +11549,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           },
           {
             "kind": "Conformance",
@@ -12209,13 +12209,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Error",
             "printedName": "Error",
             "usr": "s:s5ErrorP",
@@ -12227,6 +12220,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           },
           {
             "kind": "Conformance",
@@ -13563,17 +13563,17 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Equatable",
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           },
           {
             "kind": "Conformance",
@@ -13829,13 +13829,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -13854,6 +13847,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -14551,13 +14551,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -14576,6 +14569,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -15146,17 +15146,17 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Error",
             "printedName": "Error",
             "usr": "s:s5ErrorP",
             "mangledName": "$ss5ErrorP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           },
           {
             "kind": "Conformance",
@@ -15826,20 +15826,6 @@
         "conformances": [
           {
             "kind": "Conformance",
-            "name": "Copyable",
-            "printedName": "Copyable",
-            "usr": "s:s8CopyableP",
-            "mangledName": "$ss8CopyableP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "HawcxV1DeviceCryptoHandling",
             "printedName": "HawcxV1DeviceCryptoHandling",
             "usr": "s:14HawcxFramework0A22V1DeviceCryptoHandlingP",
@@ -15851,6 +15837,20 @@
             "printedName": "HawcxV1QrSigning",
             "usr": "s:14HawcxFramework0A11V1QrSigningP",
             "mangledName": "$s14HawcxFramework0A11V1QrSigningP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -16296,17 +16296,17 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Equatable",
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -16884,17 +16884,17 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Equatable",
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -17332,17 +17332,17 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Equatable",
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -18972,17 +18972,17 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Equatable",
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -19278,17 +19278,17 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Equatable",
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -19541,17 +19541,17 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Equatable",
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -19905,13 +19905,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Error",
             "printedName": "Error",
             "usr": "s:s5ErrorP",
@@ -19923,6 +19916,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           },
           {
             "kind": "Conformance",
@@ -20468,17 +20468,17 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Equatable",
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -20727,13 +20727,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Error",
             "printedName": "Error",
             "usr": "s:s5ErrorP",
@@ -20745,6 +20738,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           },
           {
             "kind": "Conformance",
@@ -20992,38 +20992,10 @@
         "conformances": [
           {
             "kind": "Conformance",
-            "name": "Copyable",
-            "printedName": "Copyable",
-            "usr": "s:s8CopyableP",
-            "mangledName": "$ss8CopyableP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Equatable",
-            "printedName": "Equatable",
-            "usr": "s:SQ",
-            "mangledName": "$sSQ"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Hashable",
-            "printedName": "Hashable",
-            "usr": "s:SH",
-            "mangledName": "$sSH"
-          },
-          {
-            "kind": "Conformance",
-            "name": "CVarArg",
-            "printedName": "CVarArg",
-            "usr": "s:s7CVarArgP",
-            "mangledName": "$ss7CVarArgP"
+            "name": "_KeyValueCodingAndObserving",
+            "printedName": "_KeyValueCodingAndObserving",
+            "usr": "s:10Foundation27_KeyValueCodingAndObservingP",
+            "mangledName": "$s10Foundation27_KeyValueCodingAndObservingP"
           },
           {
             "kind": "Conformance",
@@ -21034,10 +21006,24 @@
           },
           {
             "kind": "Conformance",
-            "name": "_KeyValueCodingAndObserving",
-            "printedName": "_KeyValueCodingAndObserving",
-            "usr": "s:10Foundation27_KeyValueCodingAndObservingP",
-            "mangledName": "$s10Foundation27_KeyValueCodingAndObservingP"
+            "name": "CVarArg",
+            "printedName": "CVarArg",
+            "usr": "s:s7CVarArgP",
+            "mangledName": "$ss7CVarArgP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomDebugStringConvertible",
+            "printedName": "CustomDebugStringConvertible",
+            "usr": "s:s28CustomDebugStringConvertibleP",
+            "mangledName": "$ss28CustomDebugStringConvertibleP"
           },
           {
             "kind": "Conformance",
@@ -21048,10 +21034,24 @@
           },
           {
             "kind": "Conformance",
-            "name": "CustomDebugStringConvertible",
-            "printedName": "CustomDebugStringConvertible",
-            "usr": "s:s28CustomDebugStringConvertibleP",
-            "mangledName": "$ss28CustomDebugStringConvertibleP"
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
           },
           {
             "kind": "Conformance",
@@ -21281,17 +21281,17 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Equatable",
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -21587,13 +21587,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Error",
             "printedName": "Error",
             "usr": "s:s5ErrorP",
@@ -21605,6 +21598,13 @@
             "printedName": "Equatable",
             "usr": "s:SQ",
             "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           },
           {
             "kind": "Conformance",
@@ -22100,13 +22100,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -22118,6 +22111,13 @@
             "printedName": "Encodable",
             "usr": "s:SE",
             "mangledName": "$sSE"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -22377,13 +22377,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -22395,6 +22388,13 @@
             "printedName": "Encodable",
             "usr": "s:SE",
             "mangledName": "$sSE"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -22713,13 +22713,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -22731,6 +22724,13 @@
             "printedName": "Encodable",
             "usr": "s:SE",
             "mangledName": "$sSE"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -23637,13 +23637,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -23655,6 +23648,13 @@
             "printedName": "Encodable",
             "usr": "s:SE",
             "mangledName": "$sSE"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -23973,13 +23973,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -23991,6 +23984,13 @@
             "printedName": "Encodable",
             "usr": "s:SE",
             "mangledName": "$sSE"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -24714,13 +24714,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -24732,6 +24725,13 @@
             "printedName": "Encodable",
             "usr": "s:SE",
             "mangledName": "$sSE"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           }
         ]
       },
@@ -25820,13 +25820,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -25838,6 +25831,13 @@
             "printedName": "Encodable",
             "usr": "s:SE",
             "mangledName": "$sSE"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           },
           {
             "kind": "Conformance",
@@ -26412,13 +26412,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
             "name": "Decodable",
             "printedName": "Decodable",
             "usr": "s:Se",
@@ -26430,6 +26423,13 @@
             "printedName": "Encodable",
             "usr": "s:SE",
             "mangledName": "$sSE"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
           },
           {
             "kind": "Conformance",
@@ -26920,17 +26920,17 @@
               },
               {
                 "kind": "Conformance",
-                "name": "Escapable",
-                "printedName": "Escapable",
-                "usr": "s:s9EscapableP",
-                "mangledName": "$ss9EscapableP"
-              },
-              {
-                "kind": "Conformance",
                 "name": "Equatable",
                 "printedName": "Equatable",
                 "usr": "s:SQ",
                 "mangledName": "$sSQ"
+              },
+              {
+                "kind": "Conformance",
+                "name": "Escapable",
+                "printedName": "Escapable",
+                "usr": "s:s9EscapableP",
+                "mangledName": "$ss9EscapableP"
               },
               {
                 "kind": "Conformance",
@@ -27783,13 +27783,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Equatable",
-            "printedName": "Equatable",
-            "usr": "s:SQ",
-            "mangledName": "$sSQ"
-          },
-          {
-            "kind": "Conformance",
             "name": "Hashable",
             "printedName": "Hashable",
             "usr": "s:SH",
@@ -27837,6 +27830,13 @@
             "printedName": "SendableMetatype",
             "usr": "s:s16SendableMetatypeP",
             "mangledName": "$ss16SendableMetatypeP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
           }
         ]
       },
@@ -28091,13 +28091,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Equatable",
-            "printedName": "Equatable",
-            "usr": "s:SQ",
-            "mangledName": "$sSQ"
-          },
-          {
-            "kind": "Conformance",
             "name": "Hashable",
             "printedName": "Hashable",
             "usr": "s:SH",
@@ -28145,6 +28138,13 @@
             "printedName": "SendableMetatype",
             "usr": "s:s16SendableMetatypeP",
             "mangledName": "$ss16SendableMetatypeP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
           }
         ]
       },
@@ -28958,13 +28958,6 @@
           },
           {
             "kind": "Conformance",
-            "name": "Equatable",
-            "printedName": "Equatable",
-            "usr": "s:SQ",
-            "mangledName": "$sSQ"
-          },
-          {
-            "kind": "Conformance",
             "name": "Hashable",
             "printedName": "Hashable",
             "usr": "s:SH",
@@ -29012,6 +29005,13 @@
             "printedName": "SendableMetatype",
             "usr": "s:s16SendableMetatypeP",
             "mangledName": "$ss16SendableMetatypeP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
           }
         ]
       },
@@ -30667,1169 +30667,1169 @@
   },
   "ConstValues": [
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Types.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Types.swift",
       "kind": "IntegerLiteral",
       "offset": 365,
       "length": 1,
       "value": "2"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Types.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Types.swift",
       "kind": "StringLiteral",
       "offset": 3196,
       "length": 16,
       "value": "\"account_manage\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Types.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Types.swift",
       "kind": "IntegerLiteral",
       "offset": 3542,
       "length": 1,
       "value": "1"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Types.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Types.swift",
       "kind": "StringLiteral",
       "offset": 16852,
       "length": 11,
       "value": "\"step_info\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Types.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Types.swift",
       "kind": "StringLiteral",
       "offset": 18124,
       "length": 12,
       "value": "\"risk_score\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Types.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Types.swift",
       "kind": "StringLiteral",
       "offset": 20333,
       "length": 21,
       "value": "\"retry_after_seconds\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Types.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Types.swift",
       "kind": "StringLiteral",
       "offset": 20393,
       "length": 19,
       "value": "\"retryAfterSeconds\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "Array",
       "offset": 252,
       "length": 178,
       "value": "[\"device_not_found\", \"decryption_failed\", \"invalid_challenge\", \"invalid_signature\", \"info_mismatch\", \"info_string_mismatch\"]"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "StringLiteral",
       "offset": 1518,
       "length": 12,
       "value": "\"@hawcx\/ios\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "StringLiteral",
       "offset": 1587,
       "length": 5,
       "value": "\"ios\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "IntegerLiteral",
       "offset": 1625,
       "length": 1,
       "value": "2"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "IntegerLiteral",
       "offset": 1704,
       "length": 2,
       "value": "15"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "IntegerLiteral",
       "offset": 1740,
       "length": 1,
       "value": "2"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "FloatLiteral",
       "offset": 1789,
       "length": 3,
       "value": "0.5"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "BooleanLiteral",
       "offset": 1824,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "StringLiteral",
       "offset": 3174,
       "length": 12,
       "value": "\"@hawcx\/ios\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "StringLiteral",
       "offset": 3243,
       "length": 5,
       "value": "\"ios\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "IntegerLiteral",
       "offset": 3281,
       "length": 1,
       "value": "2"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "IntegerLiteral",
       "offset": 3360,
       "length": 2,
       "value": "15"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "IntegerLiteral",
       "offset": 3396,
       "length": 1,
       "value": "2"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "FloatLiteral",
       "offset": 3445,
       "length": 3,
       "value": "0.5"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "BooleanLiteral",
       "offset": 3480,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Client.swift",
       "kind": "BooleanLiteral",
       "offset": 36045,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/HawcxV1SDK.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/HawcxV1SDK.swift",
       "kind": "BooleanLiteral",
       "offset": 675,
       "length": 4,
       "value": "true"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/HawcxV1SDK.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/HawcxV1SDK.swift",
       "kind": "BooleanLiteral",
       "offset": 2142,
       "length": 4,
       "value": "true"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/DeviceInfoBuilder.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/DeviceInfoBuilder.swift",
       "kind": "Dictionary",
       "offset": 632,
       "length": 3,
       "value": "[]"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "StringLiteral",
       "offset": 573,
       "length": 20,
       "value": "\"ECDH P-256+Ed25519\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 1838,
       "length": 2,
       "value": "12"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 1879,
       "length": 2,
       "value": "16"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 1918,
       "length": 2,
       "value": "32"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 1963,
       "length": 2,
       "value": "32"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "StringLiteral",
       "offset": 2010,
       "length": 15,
       "value": "\"Symmetrickey0\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "StringLiteral",
       "offset": 2069,
       "length": 15,
       "value": "\"Symmetrickey1\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "StringLiteral",
       "offset": 2128,
       "length": 15,
       "value": "\"Symmetrickey2\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "StringLiteral",
       "offset": 2177,
       "length": 5,
       "value": "\"HDS\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 12019,
       "length": 1,
       "value": "2"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 12024,
       "length": 1,
       "value": "0"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 12086,
       "length": 1,
       "value": "2"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 12147,
       "length": 1,
       "value": "0"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 12160,
       "length": 1,
       "value": "2"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 12226,
       "length": 1,
       "value": "2"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 12413,
       "length": 2,
       "value": "16"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/DeviceCryptoStore.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/DeviceCryptoStore.swift",
       "kind": "BooleanLiteral",
       "offset": 2717,
       "length": 4,
       "value": "true"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/FlowController.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/FlowController.swift",
       "kind": "BooleanLiteral",
       "offset": 2402,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/FlowController.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/FlowController.swift",
       "kind": "BooleanLiteral",
       "offset": 2449,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/FlowController.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/FlowController.swift",
       "kind": "BooleanLiteral",
       "offset": 2701,
       "length": 4,
       "value": "true"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/FlowController.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/FlowController.swift",
       "kind": "BooleanLiteral",
       "offset": 5962,
       "length": 4,
       "value": "true"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/QrApproval.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/QrApproval.swift",
       "kind": "StringLiteral",
       "offset": 229,
       "length": 9,
       "value": "\"qr_auth\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/QrApproval.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/QrApproval.swift",
       "kind": "StringLiteral",
       "offset": 258,
       "length": 10,
       "value": "\"qr_login\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/QrApproval.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/QrApproval.swift",
       "kind": "BooleanLiteral",
       "offset": 5352,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/QrApproval.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/QrApproval.swift",
       "kind": "BooleanLiteral",
       "offset": 5930,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/QrApproval.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/QrApproval.swift",
       "kind": "BooleanLiteral",
       "offset": 9060,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/QrApproval.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/QrApproval.swift",
       "kind": "StringLiteral",
       "offset": 20446,
       "length": 12,
       "value": "\"session_id\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/QrApproval.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/QrApproval.swift",
       "kind": "StringLiteral",
       "offset": 20589,
       "length": 17,
       "value": "\"remember_device\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/HawcxProtocolV1\/OAuth.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/HawcxProtocolV1\/OAuth.swift",
       "kind": "BooleanLiteral",
       "offset": 1613,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 4776,
       "length": 12,
       "value": "\"request_id\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 4835,
       "length": 12,
       "value": "\"ip_address\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 4874,
       "length": 9,
       "value": "\"browser\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 5476,
       "length": 14,
       "value": "\"access_token\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 5519,
       "length": 15,
       "value": "\"refresh_token\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 7916,
       "length": 12,
       "value": "\"api_status\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 8249,
       "length": 11,
       "value": "\"expire_at\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 8286,
       "length": 12,
       "value": "\"created_at\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 8343,
       "length": 11,
       "value": "\"web_token\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 8385,
       "length": 17,
       "value": "\"session_details\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 8425,
       "length": 9,
       "value": "\"web_pin\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 8625,
       "length": 12,
       "value": "\"api_status\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 8874,
       "length": 12,
       "value": "\"api_status\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 9521,
       "length": 18,
       "value": "\"platform_version\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 9835,
       "length": 11,
       "value": "\"cpu_cores\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 9897,
       "length": 17,
       "value": "\"graphics_vendor\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 9943,
       "length": 15,
       "value": "\"touch_support\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 10579,
       "length": 12,
       "value": "\"user_agent\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 10619,
       "length": 14,
       "value": "\"browser_name\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 10664,
       "length": 17,
       "value": "\"browser_version\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 10717,
       "length": 23,
       "value": "\"browser_major_version\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 10816,
       "length": 12,
       "value": "\"mime_types\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 10862,
       "length": 20,
       "value": "\"canvas_fingerprint\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 10915,
       "length": 19,
       "value": "\"webgl_fingerprint\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 10962,
       "length": 14,
       "value": "\"webgl_vendor\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 11006,
       "length": 16,
       "value": "\"webgl_renderer\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 11343,
       "length": 12,
       "value": "\"fp_version\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 11384,
       "length": 15,
       "value": "\"hardware_info\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 11430,
       "length": 17,
       "value": "\"browser_signals\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 11479,
       "length": 18,
       "value": "\"platform_details\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 11892,
       "length": 11,
       "value": "\"device_id\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 11930,
       "length": 13,
       "value": "\"device_info\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 11969,
       "length": 12,
       "value": "\"ip_details\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 14921,
       "length": 4,
       "value": "\"id\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 14951,
       "length": 14,
       "value": "\"browser_name\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 14986,
       "length": 12,
       "value": "\"os_version\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 15012,
       "length": 12,
       "value": "\"login_time\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 16491,
       "length": 12,
       "value": "\"ip_details\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 16529,
       "length": 20,
       "value": "\"session_login_time\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/models\/response\/Responses.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/models\/response\/Responses.swift",
       "kind": "StringLiteral",
       "offset": 16563,
       "length": 12,
       "value": "\"os_details\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/KeystoreManager.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/KeystoreManager.swift",
       "kind": "StringLiteral",
       "offset": 391,
       "length": 24,
       "value": "\"com.hawcx.sdk.keychain\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/KeystoreManager.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/KeystoreManager.swift",
       "kind": "StringLiteral",
       "offset": 427,
       "length": 17,
       "value": "\"KeychainManager\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/auth\/HawcxAuthV4.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/auth\/HawcxAuthV4.swift",
       "kind": "BooleanLiteral",
       "offset": 1901,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/auth\/HawcxAuthV5.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/auth\/HawcxAuthV5.swift",
       "kind": "BooleanLiteral",
       "offset": 1596,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/auth\/HawcxAuthV5.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/auth\/HawcxAuthV5.swift",
       "kind": "BooleanLiteral",
       "offset": 1639,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/SDKLogger.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/SDKLogger.swift",
       "kind": "BooleanLiteral",
       "offset": 323,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 321,
       "length": 15,
       "value": "\"NETWORK_ERROR\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 361,
       "length": 15,
       "value": "\"UNKNOWN_ERROR\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 401,
       "length": 15,
       "value": "\"INVALID_INPUT\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 447,
       "length": 22,
       "value": "\"KEYCHAIN_SAVE_FAILED\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 499,
       "length": 21,
       "value": "\"CLIENT_CRYPTO_ERROR\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 591,
       "length": 22,
       "value": "\"INTERNAL_STATE_ERROR\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 695,
       "length": 18,
       "value": "\"AUTH_INIT_FAILED\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 773,
       "length": 25,
       "value": "\"OTP_VERIFICATION_FAILED\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 862,
       "length": 30,
       "value": "\"MISSING_DEVICE_TOKEN_SESSION\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 1022,
       "length": 28,
       "value": "\"DEVICE_VERIFICATION_FAILED\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 1117,
       "length": 32,
       "value": "\"MISSING_ER1R2_FOR_REGISTRATION\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 1253,
       "length": 28,
       "value": "\"CIPHER_VERIFICATION_FAILED\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 1342,
       "length": 26,
       "value": "\"MISSING_CRYPTO_FOR_LOGIN\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 1450,
       "length": 33,
       "value": "\"MISSING_PERSISTENT_DEVICE_TOKEN\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 1593,
       "length": 29,
       "value": "\"OAUTH_CONFIGURATION_MISSING\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 1654,
       "length": 23,
       "value": "\"OAUTH_EXCHANGE_FAILED\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 1718,
       "length": 33,
       "value": "\"OAUTH_TOKEN_VERIFICATION_FAILED\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 1814,
       "length": 19,
       "value": "\"FINGERPRINT_ERROR\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 1908,
       "length": 15,
       "value": "\"UNKNOWN_ERROR\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 1946,
       "length": 13,
       "value": "\"INVALID_PIN\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 1985,
       "length": 16,
       "value": "\"FAILED_APPROVE\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 2026,
       "length": 15,
       "value": "\"NETWORK_ERROR\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 5530,
       "length": 15,
       "value": "\"NETWORK_ERROR\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 5570,
       "length": 15,
       "value": "\"UNKNOWN_ERROR\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 5610,
       "length": 15,
       "value": "\"INVALID_INPUT\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 5656,
       "length": 22,
       "value": "\"INTERNAL_STATE_ERROR\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 5705,
       "length": 18,
       "value": "\"AUTH_INIT_FAILED\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 5757,
       "length": 25,
       "value": "\"OTP_VERIFICATION_FAILED\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 5819,
       "length": 28,
       "value": "\"DEVICE_VERIFICATION_FAILED\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 5880,
       "length": 24,
       "value": "\"LOGIN_INTEGRITY_FAILED\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 5928,
       "length": 14,
       "value": "\"CRYPTO_ERROR\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 5973,
       "length": 22,
       "value": "\"SECURE_STORAGE_ERROR\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 6034,
       "length": 30,
       "value": "\"MISSING_REGISTRATION_CONTEXT\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 6095,
       "length": 22,
       "value": "\"TOKEN_STORAGE_FAILED\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 6155,
       "length": 29,
       "value": "\"OAUTH_CONFIGURATION_MISSING\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 6216,
       "length": 23,
       "value": "\"OAUTH_EXCHANGE_FAILED\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/AuthErrorHandler.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/AuthErrorHandler.swift",
       "kind": "StringLiteral",
       "offset": 6280,
       "length": 33,
       "value": "\"OAUTH_TOKEN_VERIFICATION_FAILED\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/network\/HTTPRequest.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/network\/HTTPRequest.swift",
       "kind": "StringLiteral",
       "offset": 194,
       "length": 15,
       "value": "\"com.hawcx.sdk\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/network\/HTTPRequest.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/network\/HTTPRequest.swift",
       "kind": "StringLiteral",
       "offset": 221,
       "length": 9,
       "value": "\"Network\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/network\/HTTPRequest.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/network\/HTTPRequest.swift",
       "kind": "StringLiteral",
       "offset": 305,
       "length": 10,
       "value": "\"Project0\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/HawcxSDK.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/HawcxSDK.swift",
       "kind": "StringLiteral",
       "offset": 438,
       "length": 25,
       "value": "\"hawcx_auth_login_result\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/HawcxSDK.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/HawcxSDK.swift",
       "kind": "BooleanLiteral",
       "offset": 890,
       "length": 5,
       "value": "false"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/HawcxSDK.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/HawcxSDK.swift",
       "kind": "StringLiteral",
       "offset": 1863,
       "length": 39,
       "value": "\"hawcx_sdk_last_registered_apns_token_\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5CredentialStore.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5CredentialStore.swift",
       "kind": "StringLiteral",
       "offset": 201,
       "length": 20,
       "value": "\"ECDH P-256+Ed25519\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 553,
       "length": 2,
       "value": "12"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 594,
       "length": 2,
       "value": "16"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 633,
       "length": 2,
       "value": "32"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 678,
       "length": 2,
       "value": "32"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 728,
       "length": 4,
       "value": "0x01"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "StringLiteral",
       "offset": 777,
       "length": 14,
       "value": "\"hawcx.v5.sk0\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "StringLiteral",
       "offset": 835,
       "length": 14,
       "value": "\"hawcx.v5.sk1\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "StringLiteral",
       "offset": 893,
       "length": 14,
       "value": "\"hawcx.v5.sk2\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "StringLiteral",
       "offset": 949,
       "length": 14,
       "value": "\"hawcx.v5.hds\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 8660,
       "length": 1,
       "value": "2"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 8665,
       "length": 1,
       "value": "0"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 8727,
       "length": 1,
       "value": "2"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 8788,
       "length": 1,
       "value": "0"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 8801,
       "length": 1,
       "value": "2"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 8867,
       "length": 1,
       "value": "2"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/V5Crypto.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/V5Crypto.swift",
       "kind": "IntegerLiteral",
       "offset": 9054,
       "length": 2,
       "value": "16"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/HawcxFrameworkInternalUtils.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/HawcxFrameworkInternalUtils.swift",
       "kind": "IntegerLiteral",
       "offset": 653,
       "length": 2,
       "value": "12"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/HawcxFrameworkInternalUtils.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/HawcxFrameworkInternalUtils.swift",
       "kind": "IntegerLiteral",
       "offset": 732,
       "length": 2,
       "value": "16"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/internal\/HawcxUtils.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/internal\/HawcxUtils.swift",
       "kind": "IntegerLiteral",
       "offset": 2675,
       "length": 1,
       "value": "1"
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/utils\/SecureEnclaveHelper.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/utils\/SecureEnclaveHelper.swift",
       "kind": "StringLiteral",
       "offset": 1572,
       "length": 23,
       "value": "\"com.hawcx.sdk.default\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/auth\/WebLoginManager.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/auth\/WebLoginManager.swift",
       "kind": "StringLiteral",
       "offset": 515,
       "length": 16,
       "value": "\"sessionDetails\""
     },
     {
-      "filePath": "\/Users\/agambhullar\/dev_ios\/ios_sdk\/HawcxFramework\/auth\/WebLoginManager.swift",
+      "filePath": "\/tmp\/claude-503\/-Users-sundar-Dev-hawcx\/5acfda94-eba6-4ae8-8964-b16d85ec6492\/scratchpad\/ios603\/HawcxFramework\/auth\/WebLoginManager.swift",
       "kind": "StringLiteral",
       "offset": 609,
       "length": 11,
