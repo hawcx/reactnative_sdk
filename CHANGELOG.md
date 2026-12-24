@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.2.1] - 2026-12-24
+- iOS 15.0 is now the minimum iOS version (was 17.5). The bundled iOS framework is the same native iOS SDK `6.0.3` source, rebuilt for iOS 15.0. Its public API and exported symbols are unchanged.
+- The example app targets iOS 15.0.
+
 ## [1.2.0] - 2026-12-18
 - Add `HawcxProfileClient` to read and edit the signed-in user's own Hawcx Profile from apps that act as a public OAuth client: token exchange for a `profile:self` token, in-memory cache capped at the access token's expiry, `X-Config-Id` on every request, typed `HawcxProfileError`. Needs an OP with the public-client token exchange and the per-client opt-in turned on.
 - Add the signed-in user's own consents and audit trail to `HawcxProfileClient`: `getMyConsents`, `setMyConsent` and `getMyAudit`, with cursor paging.

@@ -8,7 +8,7 @@ require 'fileutils'
 require 'pathname'
 require 'tmpdir'
 
-platform :ios, '17.5'
+platform :ios, '15.0'
 prepare_react_native_project!
 
 def append_build_setting_path!(build_settings, key, path)

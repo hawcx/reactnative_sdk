@@ -10,47 +10,47 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		DtGZDypKI9W4rGyyoBq9vKeLZMU=
+		OV0zJtBPu8kfHClteUZ+gzkXMeY=
 		</data>
 		<key>Modules/HawcxFramework.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<data>
-		fIlcAUMPiVXPPr8ZWKiNvznubZ8=
+		Nh9Qcgp3cCa44rZOF24/hE/gdVw=
 		</data>
 		<key>Modules/HawcxFramework.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		HrGd8LG9KWHcS6wvsLN3IjwS5aw=
+		vt++UpBpPDqiJQCgMBnUqu4qJlk=
 		</data>
 		<key>Modules/HawcxFramework.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		UNWHFYoHOI0AVupXJv0UhMxVyFE=
+		+xXROZqPfI3kXjQ8uXGYZw+wg3Q=
 		</data>
 		<key>Modules/HawcxFramework.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		HrGd8LG9KWHcS6wvsLN3IjwS5aw=
+		vt++UpBpPDqiJQCgMBnUqu4qJlk=
 		</data>
 		<key>Modules/HawcxFramework.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		7RDBP4LGMkQCTFTOaCkhLI3QHjE=
+		WQKSCTtnITlI77dgaVE6CHItbJQ=
 		</data>
 		<key>Modules/HawcxFramework.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<data>
-		fIlcAUMPiVXPPr8ZWKiNvznubZ8=
+		Nh9Qcgp3cCa44rZOF24/hE/gdVw=
 		</data>
 		<key>Modules/HawcxFramework.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		s/7DMFz6MJEkqeO5jmA3QnEF8Lw=
+		9k1HuU0JupmE0d8LPHryOME7RKg=
 		</data>
 		<key>Modules/HawcxFramework.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		+uwAqW5iDU1yrnp4VeROTuM+fD0=
+		oGtqu+6twuR9sUk1RRZJp1QqYIE=
 		</data>
 		<key>Modules/HawcxFramework.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		s/7DMFz6MJEkqeO5jmA3QnEF8Lw=
+		9k1HuU0JupmE0d8LPHryOME7RKg=
 		</data>
 		<key>Modules/HawcxFramework.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		YpnEISqOeWQoUhn3SWmEiGI7l9E=
+		qW/m7CMttg6CNaDWEcFq29YKdJU=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -70,70 +70,70 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			T0aGlHy2zzkrAtEttBWHStawLbPvKru4Fid3sbr/JgM=
+			ZZmYtHHyK1DRiQQyQIMKdyZS8Fthw3x7vIjvIQV1hnw=
 			</data>
 		</dict>
 		<key>Modules/HawcxFramework.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			B+WWDbFAqvYTa5cz2g/N/zSfn24e7fuyClMITwe1wZM=
+			da8/Vd+vfZlqYF53RchZlbpHVqP4fo1ZQCsjNp0s9Tw=
 			</data>
 		</dict>
 		<key>Modules/HawcxFramework.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			Q9sXG9xqQWrkonkEH5NHvXUJa76S8eOYxNxAIbczc4w=
+			ihAmsYzgs1/PgPPxwR7Pxzq81dOV16G9nOfMV67Ntgw=
 			</data>
 		</dict>
 		<key>Modules/HawcxFramework.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			B+WWDbFAqvYTa5cz2g/N/zSfn24e7fuyClMITwe1wZM=
+			da8/Vd+vfZlqYF53RchZlbpHVqP4fo1ZQCsjNp0s9Tw=
 			</data>
 		</dict>
 		<key>Modules/HawcxFramework.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			xa1bLdceGnoq0NY/fKEhgCbehMc9jLe+DehMVxaTGQc=
+			neSmwqnfViJzhB3s/OlFvkV7sYqE1PNF48jNRfGR1Kk=
 			</data>
 		</dict>
 		<key>Modules/HawcxFramework.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			T0aGlHy2zzkrAtEttBWHStawLbPvKru4Fid3sbr/JgM=
+			ZZmYtHHyK1DRiQQyQIMKdyZS8Fthw3x7vIjvIQV1hnw=
 			</data>
 		</dict>
 		<key>Modules/HawcxFramework.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			KyoIsPFAGWcDbzscnSnN+hrzdDercJXi7lZHFnG0zh8=
+			VUf80i7mOoLsrxWoeMCDSfGXOoNse/cvNoDlWpsurUw=
 			</data>
 		</dict>
 		<key>Modules/HawcxFramework.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			dxCA6FZFdJwXc28PBi22m6zglOpbc0AYzKFXFlv9ttU=
+			6usy1zXr5tgP/FBE6lvQrgX0En/djVVMa1EmA2KYLb4=
 			</data>
 		</dict>
 		<key>Modules/HawcxFramework.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			KyoIsPFAGWcDbzscnSnN+hrzdDercJXi7lZHFnG0zh8=
+			VUf80i7mOoLsrxWoeMCDSfGXOoNse/cvNoDlWpsurUw=
 			</data>
 		</dict>
 		<key>Modules/HawcxFramework.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			OJDXO1ruoVDbCnC87ak4uE4CtQg10z+5zZjiUptI9rA=
+			7xlGSzEYUPIfB3QQhLYZB/1SyoRNwCp6Q8iecUzqkpI=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>
